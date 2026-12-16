@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My TOEIC Lab</title>
-<meta name="claude:search" content="個人用のTOEIC学習アプリ。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまる。白地に朱色のアクセントの学習ダッシュボード風。">
+<meta name="claude:search" content="個人用のTOEIC学習アプリ。最初に25問の実力診断テストで予測スコアを出し、レベルを自動設定する。問題文には和訳付き。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまる。白地に朱色のアクセントの学習ダッシュボード風。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -106,7 +106,7 @@ const WORDS=[
 ["branch","支店",600,"The bank opened a new branch downtown."],
 ["supplies","備品・消耗品",600,"We are running out of office supplies."],
 ["agenda","議題（一覧）",600,"The first item on the agenda is the budget."],
-["applicant","応募者",600,"We received over 50 applicants."],
+["applicant","応募者",600,"There were over 50 applicants for the job."],
 ["review","見直す・確認する",600,"Please review the contract carefully."],
 ["itinerary","旅程表",730,"Your travel itinerary is attached."],
 ["reimburse","（経費を）払い戻す",730,"The company will reimburse your travel costs."],
@@ -252,6 +252,56 @@ M: You're right. Let's ask the design team to fix it first, even if that pushes 
 ["Why does the woman say, \"we'll risk a lot of returns\"?",["To recommend against shipping now","To request a larger budget","To praise the design team","To explain a sales increase"],"「このまま出荷すると返品が多くなる」→ 今の出荷に反対している。意図問題は発言の前後関係で判断。"],
 ["What will most likely happen to the product launch?",["It will be delayed.","It will happen earlier.","It will be canceled.","It will stay in September."],"pushes the launch back a month = 1か月延期。push back（遅らせる）は頻出。"]]}
 ];
+/* ---------- 和訳 ---------- */
+const P5JA={g1:"新しいソフトウェアは非常に使いやすい。",g2:"タナカさんは明日の朝、その顧客を訪問する予定だ。",g3:"会議は午前10時に始まる。",g4:"金曜日までに経費報告書を提出してください。",g5:"荷物は間違った住所に配達された。",g6:"雨が降っていたが、イベントは屋外で開催された。",g7:"このプリンターは古いものより速い。",g8:"私たちは顧客から多くの苦情を受けた。",g9:"リーさんはその仕事のオファーを受けることに決めた。",g10:"その店は毎週日曜日が定休日だ。",g11:"会議の前に添付ファイルを確認してください。",g12:"昨日私たちが面接した候補者は、内定を受諾した。",g13:"応募者には会計についての深い理解が求められる。",g14:"部長が到着したときには、会議はすでに始まっていた。",g15:"ご質問があれば、私たちにご連絡ください。",g16:"全従業員は、建物内のどこにいてもIDバッジを着用しなければならない。",g17:"アシスタントが不在だったので、部長たちは自分たちで提案を発表した。",g18:"参加者はそれぞれ修了証を受け取る。",g19:"法務チームが作成した書類には署名が必要だ。",g20:"CEOはスピーチの中でチームワークの重要性を強調した。",g21:"前四半期、売上は増加した。しかし、コスト増のため利益は減少した。",g22:"新システムの導入には3か月かかった。",g23:"遅延について知っていたら、出荷の日程を変更していただろう。",g24:"そのプロジェクトは期限を守っただけでなく、予算内にも収まった。",g25:"その提案は取締役会で満場一致で却下された。",g26:"本社が大阪にあるその会社は、新しい支店を開設した。",g27:"両者が改訂された条件に同意すれば、契約は更新される。",g28:"その合併は規制当局の承認が条件となる。",g29:"部長が不在のため、キムさんが会議の議長を務める。",g30:"委員会はその計画を延期するよう勧告した。",g31:"今年の売上は昨年よりかなり高かった。",g32:"従業員は金曜日までに勤務表を提出することが求められている。"};
+const WJA={deadline:"報告書の締め切りは金曜日だ。",invoice:"請求書をメールで送ってください。",colleague:"同僚と昼食をとった。",reservation:"2名で予約をしたいのですが。",refund:"30日以内なら全額返金を受けられる。",available:"カトウさんは今日の午後、空いていますか？",department:"彼女は営業部で働いている。",purchase:"購入の証明として領収書を保管してください。",attend:"管理職は全員その会議に出席しなければならない。",receipt:"用紙に領収書を添付してください。",branch:"その銀行は繁華街に新しい支店を開いた。",supplies:"事務用品が切れかかっている。",agenda:"議題の最初の項目は予算だ。",applicant:"その仕事には50人を超える応募者がいた。",review:"契約書を注意深く確認してください。",itinerary:"旅程表を添付しています。",reimburse:"会社が出張費を払い戻してくれる。",inventory:"毎週月曜日に在庫を確認している。",revenue:"今年、収益は10％増えた。",merger:"合併は昨日発表された。",quarterly:"四半期報告書はまもなく公表される。",renovation:"ロビーは改装のため閉鎖中だ。",comply:"全スタッフは安全規則に従わなければならない。",tentative:"イベントの仮の予定が決まっている。",subsidiary:"その会社はベトナムに子会社を持っている。",warranty:"そのノートパソコンには2年間の保証が付いている。",implement:"4月に新しい方針を実施する。",expedite:"発送を急いでいただけますか？",facilitate:"そのソフトウェアはコミュニケーションを円滑にする。",feasible:"その計画は資金面で実行可能ではない。",vendor:"私たちは新しい納入業者を探している。",contingency:"不測の事態に備えた計画が必要だ。",discrepancy:"数字に食い違いがある。",stipulate:"契約では30日前の通知が規定されている。",amenity:"そのホテルには多くの設備がある。",adjacent:"駐車場は駅に隣接している。",commensurate:"給与は経験に見合った額となる。",consolidate:"2つの事務所を統合する予定だ。",disburse:"資金は来週支出される。",tenure:"彼女の在職中に売上は倍増した。",surpass:"売上は予想を上回った。",meticulous:"彼は細部にとても気を配る。",prerequisite:"その仕事には経験が前提条件だ。",lucrative:"それはもうかる契約だった。",solicit:"私たちは顧客から意見を募っている。"};
+const READJA={
+r1:{text:`宛先：全スタッフ
+件名：オフィスの改装
+
+チームの皆さん
+
+5月12日（月）から、3階は改装のため閉鎖されます。この期間中、同フロアの従業員は5階の仮席へ（1）移動していただきます。（2）〔引っ越し用の箱は5月9日（金）までに配布されます。〕
+
+工事は月末（3）までに完了する見込みです。皆さんの（4）ご辛抱に感謝するとともに、ご不便をおかけすることをお詫びします。
+
+施設管理部`,qs:["","","",""]},
+r2:{text:`グリーンリーフ・カフェ　スタッフ募集中
+
+グリーンリーフ・カフェでは、6月1日にオープンするダウンタウンの新店舗で働くパートタイムのバリスタを募集しています。応募者は週末に勤務でき、6か月以上の接客経験があることが条件です。バリスタ経験者は歓迎しますが、必須ではありません。研修はすべて用意しています。
+
+応募するには、5月20日までに当店ウェブサイトに記載のアドレスへ履歴書をお送りください。`,qs:["何が広告されていますか？","応募条件として述べられていないものはどれですか？","新店舗はいつオープンしますか？"]},
+r3:{text:`モリ・ケンジ［午前9:02］
+ローラさん、会議室Bのプロジェクターが動きません。顧客向けのプレゼンの場所を移せますか？
+
+ローラ・ディアス［午前9:04］
+会議室Cが正午まで空いています。今、予約しますね。
+
+モリ・ケンジ［午前9:05］
+助かります。顧客は10時に到着します。
+
+ローラ・ディアス［午前9:07］
+完了しました。会議室Bのプロジェクターの点検もIT部に頼んでおきます。`,qs:["モリさんはどんな問題を挙げていますか？","午前9時7分にディアスさんが「Done（完了しました）」と書いているのはどういう意味ですか？","顧客は何時に到着しますか？"]},
+r4:{text:`テナントの皆様へのお知らせ
+
+3月3日から、ハーバー・タワーに隣接する立体駐車場で定期保守工事を行います。工事は1フロアずつ行われ、期間は約3週間の見込みです。工事中のフロアを普段ご利用のテナントの方は、パイン通りの臨時駐車場を無料でご利用いただけます。臨時駐車場とタワーの間は、午前7時から午後7時まで15分ごとに無料シャトルが運行します。
+
+ご質問はビル管理事務所までお寄せください。`,qs:["このお知らせの目的は何ですか？","立体駐車場について何が示唆されていますか？","第2段落の \"directed\" に最も意味が近い語はどれですか？"]}};
+const LISJA={
+l1:{text:`女性：こんにちは。シンガポール行きの便を変更したいのですが。今は木曜日の朝の便です。
+男性：かしこまりました。水曜日の夕方の便に空席がありますが、変更手数料が50ドルかかります。
+女性：それで大丈夫です。会議のため1日早く到着する必要があるんです。`,qs:["男性はどこにいると考えられますか？","女性はなぜ便を変更したいのですか？","変更手数料はいくらですか？"]},
+l2:{text:`お客様にお知らせいたします。当店はあと15分で閉店いたします。最後のお買い物は、店舗正面のレジまでお持ちください。なお、明日から週末セールが始まり、キッチン用品が全品20％引きとなります。ご来店ありがとうございました。`,qs:["このアナウンスはどこで行われていますか？","明日何が起こりますか？","どんな割引が述べられていますか？"]},
+l3:{text:`男性：リサ、取締役会用の予算報告書は終わった？
+女性：もうすぐです。ボストン支社からの売上データをまだ待っているところで。
+男性：実は、会議が明日の9時に前倒しになったんだ。
+女性：あら、それならすぐにボストンに電話したほうがいいですね。`,qs:["話し手たちは主に何について話していますか？","男性は会議について何と言っていますか？","女性は次に何をすると考えられますか？"]},
+l4:{text:`もしもし、ブライトウェイ歯科のマークです。チェン様にお電話しました。火曜日午後2時のご予約の確認のためご連絡いたしました。用紙にご記入いただくため、10分前にお越しください。日程を変更される場合は、少なくとも24時間前までにお電話ください。よろしくお願いいたします。`,qs:["この電話の目的は何ですか？","聞き手は何をするよう求められていますか？","予約を変更するには、どのくらい前に電話すべきですか？"]},
+l5:{text:`女性：ダニエル、新しい水筒のテスト結果が届いたわ。高い圧力がかかると、まだふたから水が漏れるの。
+男性：それは問題だね。小売店には9月までに店頭に並べると約束しているんだ。
+女性：わかってる。でも、このまま出荷したら返品が大量に出る恐れがあるわ。
+男性：その通りだね。発売が1か月遅れるとしても、まずデザインチームに直してもらおう。`,qs:["女性はどんな問題を挙げていますか？","女性はなぜ「返品が大量に出る恐れがある」と言っているのですか？","製品の発売はどうなると考えられますか？"]}};
+
 // 文法項目ごとの要点（まとめ・アドバイス共通）
 const TIPS={
 "品詞":"空欄の前後だけを見る。冠詞＋□＋名詞→形容詞、動詞・形容詞を修飾→副詞、冠詞＋□＋前置詞→名詞。",
@@ -284,13 +334,13 @@ const TARGET={vocab:5,p3:30,p4:30,p5:20,p6:30,p7:60}; // 1問あたりの目標�
 const PNAME={vocab:"単語",p3:"Part 3",p4:"Part 4",p5:"Part 5",p6:"Part 6",p7:"Part 7"};
 
 /* ========== 問題オブジェクト化 ========== */
-const allP5=()=>P5.map(([id,level,cat,q,ch,exp])=>({id,p:"p5",level,cat,q,ch,exp}));
-const readQs=doc=>doc.qs.map(([q,ch,exp,cat],i)=>({id:doc.id+"-"+i,p:"p"+doc.part,level:doc.level,cat,q,ch,exp,passage:doc.text,doc:doc.title}));
-const lisQs=s=>s.qs.map(([q,ch,exp],i)=>({id:s.id+"-"+i,p:"p"+s.part,level:s.level,cat:"Part "+s.part,q,ch,exp,script:s.script,doc:s.title}));
+const allP5=()=>P5.map(([id,level,cat,q,ch,exp])=>({id,p:"p5",level,cat,q,ch,exp,ja:P5JA[id]}));
+const readQs=doc=>doc.qs.map(([q,ch,exp,cat],i)=>({id:doc.id+"-"+i,p:"p"+doc.part,level:doc.level,cat,q,ch,exp,passage:doc.text,doc:doc.title,qja:(READJA[doc.id]||{}).qs?.[i],pja:(READJA[doc.id]||{}).text}));
+const lisQs=s=>s.qs.map(([q,ch,exp],i)=>({id:s.id+"-"+i,p:"p"+s.part,level:s.level,cat:"Part "+s.part,q,ch,exp,script:s.script,doc:s.title,qja:(LISJA[s.id]||{}).qs?.[i],pja:(LISJA[s.id]||{}).text}));
 function vocabQ(w,rev){
   const [en,ja,level,ex]=w,others=shuffle(WORDS.filter(x=>x[0]!==en)).slice(0,3);
-  return rev?{id:"v:"+en,p:"vocab",level,cat:level+"レベル",q:"「"+ja+"」を英語で言うと？",ch:[en,...others.map(o=>o[0])],exp:ex,word:en}
-            :{id:"v:"+en,p:"vocab",level,cat:level+"レベル",q:en,sub:ex,ch:[ja,...others.map(o=>o[1])],exp:"例文：" +ex,word:en};
+  return rev?{id:"v:"+en,p:"vocab",level,cat:level+"レベル",q:"「"+ja+"」を英語で言うと？",ch:[en,...others.map(o=>o[0])],exp:"例文："+ex,ja:WJA[en],word:en}
+            :{id:"v:"+en,p:"vocab",level,cat:level+"レベル",q:en,sub:ex,ch:[ja,...others.map(o=>o[1])],exp:"例文："+ex,ja:WJA[en],word:en};
 }
 function findQ(id){
   if(id.startsWith("v:")){const w=WORDS.find(x=>x[0]===id.slice(2));return w?vocabQ(w,false):null}
@@ -354,11 +404,18 @@ function rHome(){
   const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week.push({k,n:S.log.filter(x=>x.d===k).length})}
   const wmax=Math.max(5,...week.map(w=>w.n));
   const cats=Object.keys(TIPS).map(c=>({c,...agg(x=>x.p==="p5"&&x.c===c)})).filter(x=>x.n).sort((a,b)=>a.acc-b.acc);
+  const D=S.diag;
   $("#v-home").innerHTML=`
+  ${D?"":`<div class="card" style="margin-top:22px;border:3px solid var(--acc)">
+    <h2 style="margin-top:0">まずは実力診断テスト</h2>
+    <p>本番と同じ順番（リスニング → リーディング）で<b>25問・約15分</b>。あなたの現在の予測スコアを出し、ちょうどいいレベルを自動で設定します。途中で答え合わせは出ません。</p>
+    <div class="row"><button class="btn acc" id="diag">診断テストを始める</button><span class="meta">音声が出るので、イヤホン推奨です</span></div></div>`}
   <div class="hero"><div>
-    <div class="meta">推定スコア（参考値）</div>
-    <div class="big score">${est??"―"}</div>
-    <div class="meta">${est!=null?`リスニング ${e.L} ／ リーディング ${e.R}　※アプリ内の正答率と難易度から計算した目安です`:"リスニングとリーディングをそれぞれ8問以上解くと表示されます"}</div>
+    <div class="meta">${D?"診断テストの予測スコア（"+esc(D.d)+"）":"推定スコア（参考値）"}</div>
+    <div class="big score">${D?D.T:(est??"―")}</div>
+    <div class="meta">${D?`リスニング ${D.L} ／ リーディング ${D.R}　誤差は±50点程度です`:est!=null?`リスニング ${e.L} ／ リーディング ${e.R}　※アプリ内の正答率と難易度から計算した目安です`:"診断テストを受けると表示されます"}</div>
+    ${D&&est!=null?`<p class="meta">日々の学習データからの推定：<b>${est}</b>（L ${e.L} ／ R ${e.R}）</p>`:""}
+    ${D?`<button class="btn ghost" id="diag" style="margin-top:10px">診断テストを受け直す</button>`:""}
   </div>
   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <div class="card"><small>解答数</small><div class="big">${all.n}</div></div>
@@ -375,6 +432,7 @@ function rHome(){
   <div class="bars">${[600,730,860].map(l=>bar(l+"点",agg(x=>x.l===l))).join("")}</div>
   <h2>直近7日の学習量</h2>
   <div class="bars">${week.map(w=>`<div class="b"><span>${w.k.slice(5).replace("-","/")}</span><div class="track"><div class="fill" style="width:${w.n/wmax*100}%"></div></div><span class="n">${w.n}問</span></div>`).join("")}</div>`;
+  $("#diag").onclick=startDiag;
 }
 
 /* ========== 単語 ========== */
@@ -495,15 +553,20 @@ function answer(o){
   save();Q.res.push({it,ok,t});
   $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===0)b.classList.add("ok");else if(v===o)b.classList.add("ng")});
   const last=Q.i===Q.list.length-1;
+  if(Q.test){Q.res[Q.res.length-1].pick=it.ch[o];
+    $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.classList.remove("ok","ng");if(+b.dataset.o===o)b.style.borderColor="var(--acc)"});
+    $("#after").innerHTML=`<div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"採点する":"次の問題へ"}</button><span class="meta">診断中は正誤を表示しません</span></div>`;
+    $("#next").onclick=()=>{if(last)finish();else{Q.i++;showQ()}};$("#next").focus();return}
   $("#after").innerHTML=`<div class="exp"><div class="r" style="color:var(--${ok?"ok":"ng"})">${ok?"正解":"不正解"}　<span class="meta">${t}秒</span></div>
-   <p><b>正解：</b>${esc(it.ch[0])}</p><p><b>解説：</b>${esc(it.exp)}</p>
+   <p><b>正解：</b>${esc(it.ch[0])}</p>${it.p==="p5"?`<p><b>完成文：</b>${esc(it.q.replace("____","【"+it.ch[0]+"】"))}</p>`:""}${it.ja?`<p><b>${it.p==="vocab"?"例文の和訳":"和訳"}：</b>${esc(it.ja)}</p>`:""}${it.qja?`<p><b>設問の和訳：</b>${esc(it.qja)}</p>`:""}<p><b>解説：</b>${esc(it.exp)}</p>
    ${it.p==="p5"&&TIPS[it.cat]?`<p class="meta">「${esc(it.cat)}」の解き方：${esc(TIPS[it.cat])}</p>`:""}
-   ${it.script?`<details><summary>スクリプトを見る</summary><p class="passage">${esc(it.script)}</p></details>`:""}
+   ${it.script?`<details open><summary>スクリプトを見る</summary><p class="passage">${esc(it.script)}</p></details>`:""}${it.pja?`<details${it.script?" open":""}><summary>${it.script?"スクリプト":"本文"}の和訳を見る</summary><p class="passage">${esc(it.pja)}</p></details>`:""}
    <div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"結果を見る":"次の問題へ"}</button></div></div>`;
   $("#next").onclick=()=>{if(last)finish();else{Q.i++;showQ()}};
   $("#next").focus();
 }
 function finish(quit){
+  if(Q.test)return finishDiag(quit);
   stopAudio();const r=Q.res,ok=r.filter(x=>x.ok).length;
   if(!r.length){location.hash="#"+Q.back;route();return}
   const avg=Math.round(r.reduce((s,x)=>s+x.t,0)/r.length);
@@ -519,6 +582,51 @@ function finish(quit){
   <div class="row"><button class="btn acc" id="again">同じ種類をもう一度</button><button class="btn ghost" id="home">分析を見る</button></div>`;
   $("#again").onclick=()=>{location.hash="#"+Q.back;route()};
   $("#home").onclick=()=>{location.hash="#home";route()};
+}
+
+/* ========== 実力診断テスト ========== */
+function startDiag(){
+  stopAudio();
+  const L=["l2","l3","l5"].flatMap(id=>lisQs(LIS.find(x=>x.id===id)));
+  const g=["g1","g6","g9","g12","g14","g18","g23","g26","g31"];
+  const P=allP5().filter(q=>g.includes(q.id)).sort((a,b)=>g.indexOf(a.id)-g.indexOf(b.id));
+  const R6=readQs(READ.find(x=>x.id==="r1")),R7=readQs(READ.find(x=>x.id==="r3"));
+  Q={title:"実力診断テスト",list:[...L,...P,...R6,...R7],i:0,res:[],back:"home",test:true};
+  showQuizView();showQ();
+}
+function finishDiag(quit){
+  stopAudio();const r=Q.res,total=Q.list.length;
+  if(quit||r.length<total){
+    $("#v-quiz").innerHTML=`<h2>診断テストを中断しました</h2><p>予測スコアは、全${total}問に答えると算出されます（今回は${r.length}問）。答えた分は分析データに記録済みです。</p>
+    <div class="row"><button class="btn acc" id="re">最初から受け直す</button><button class="btn ghost" id="hm">ホームへ</button></div>`;
+    $("#re").onclick=startDiag;$("#hm").onclick=()=>{location.hash="#home";route()};return;
+  }
+  // 難しい問題ほど重みを大きくして正答率を計算 → 5〜495点に換算
+  const W={600:1,730:1.5,860:2};
+  const sec=ps=>{let a=0,b=0;for(const x of r)if(ps.includes(x.it.p)){b+=W[x.it.level];if(x.ok)a+=W[x.it.level]}return b?Math.round((5+490*a/b)/5)*5:5};
+  const Ls=sec(["p3","p4"]),Rs=sec(["p5","p6","p7"]),T=Ls+Rs;
+  const lv=T<550?600:T<780?730:860;
+  S.diag={d:today(),L:Ls,R:Rs,T};S.level=lv;save();paintLv();
+  const part=p=>{const xs=r.filter(x=>x.it.p===p);return{n:xs.length,ok:xs.filter(x=>x.ok).length,acc:pct(xs.filter(x=>x.ok).length,xs.length),avg:xs.length?Math.round(xs.reduce((s,x)=>s+x.t,0)/xs.length):0}};
+  const ng=r.filter(x=>!x.ok&&x.it.p==="p5").map(x=>x.it.cat);
+  $("#v-quiz").innerHTML=`<h2>診断結果</h2>
+  <div class="hero"><div><div class="meta">あなたの現在の予測スコア</div><div class="big score">${T}</div>
+   <div class="meta">誤差は±50点程度です。問題数が少ないため、目安としてご覧ください。</div></div>
+   <div class="bars">${[["リスニング",Ls],["リーディング",Rs]].map(([k,v])=>`<div class="b"><span>${k}</span><div class="track"><div class="fill" style="width:${v/495*100}%"></div></div><span class="n">${v}</span></div>`).join("")}
+   <p class="meta">各セクションの満点は495点、合計990点</p></div></div>
+  <h3>大問別の結果</h3>
+  <div class="bars">${["p3","p4","p5","p6","p7"].map(p=>bar(PNAME[p],part(p),TARGET[p])).join("")}</div>
+  <h3>診断からわかったこと</h3><ul class="advice">
+   <li><b>目標レベルを「${lv}点」に設定しました。</b>${lv===600?"まずは基本の品詞・時制・前置詞を固めましょう。":lv===730?"関係詞・準動詞と、Part 7 の読むスピードがカギです。":"倒置・仮定法などの難問と、時間配分の精度を磨きましょう。"}</li>
+   ${ng.length?`<li><b>文法で間違えた項目：${esc([...new Set(ng)].join("、"))}。</b>「文法」タブで項目を選んで集中的に練習しましょう。</li>`:"<li><b>文法 Part 5 は全問正解です。</b></li>"}
+   ${part("p3").acc+part("p4").acc<120?"<li><b>リスニングが伸びしろ。</b>設問の先読みと、スクリプトを使ったシャドーイングから始めましょう。</li>":""}
+  </ul>
+  <h3>答え合わせ</h3>
+  <table class="stack"><thead><tr><th>結果</th><th>問題</th><th>あなたの解答</th><th>正解</th></tr></thead><tbody>
+  ${r.map(x=>`<tr><td style="color:var(--${x.ok?"ok":"ng"});font-weight:700">${x.ok?"○":"×"}</td><td>${esc(PNAME[x.it.p])}：${esc(x.it.q)}${x.it.ja?`<div class="meta">和訳：${esc(x.it.ja)}</div>`:x.it.qja?`<div class="meta">${esc(x.it.qja)}</div>`:""}<div class="meta">${esc(x.it.exp)}</div></td><td>${esc(x.pick||"")}</td><td><b>${esc(x.it.ch[0])}</b></td></tr>`).join("")}
+  </tbody></table>
+  <div class="row" style="margin-top:14px"><button class="btn acc" id="hm">分析画面へ</button></div>`;
+  $("#hm").onclick=()=>{location.hash="#home";route()};
 }
 
 /* ========== まとめ ========== */
