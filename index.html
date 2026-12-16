@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My TOEIC Lab</title>
+<meta name="claude:search" content="個人用のTOEIC学習アプリ。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまる。白地に朱色のアクセントの学習ダッシュボード風。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--sub:light-dark(#5d5d5d,#b3aaa4);--line:light-dark(#e4e4e4,#2e2623);--card:light-dark(#f6f5f4,#1c1512);--acc:#ff4a1c;--ok:light-dark(#0b7a4b,#4fd39a);--ng:light-dark(#c8261b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,5vw,40px);margin:28px 0 12px}h3{font-size:22px;margin:22px 0 10px}
+header{background:var(--acc);color:#fff}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0 10px}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.lv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+.lv button{background:transparent;color:#fff;border:2px solid #fff;border-radius:99px;min-height:38px;padding:0 12px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.lv button.on{background:#fff;color:var(--acc)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px 12px;font-weight:600;border-bottom:4px solid transparent;opacity:.85}
+nav a.on{border-color:#fff;opacity:1}
+main{padding-bottom:60px}
+button{font-family:inherit}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;min-height:46px;padding:0 18px;font-size:16px;font-weight:600;cursor:pointer}
+.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.card{background:var(--card);border-radius:14px;padding:16px}
+.card .big{font-size:44px}.card small{color:var(--sub);display:block}
+.hero{display:grid;gap:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;padding:22px 0 8px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.score{font-size:clamp(84px,18vw,150px);color:var(--acc)}
+.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{background:var(--line);height:16px;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--acc)}.fill.ok{background:var(--ok)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.meta{color:var(--sub);font-size:13px}
+.advice li{margin:8px 0}.advice b{color:var(--acc)}
+.choices{display:grid;gap:10px;margin:16px 0}
+.ch{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;font-size:16px;cursor:pointer}
+.ch span.k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.ch.ok{border-color:var(--ok)}.ch.ok span.k{background:var(--ok)}
+.ch.ng{border-color:var(--ng)}.ch.ng span.k{background:var(--ng)}
+.ch:disabled{cursor:default}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:14px;margin-top:20px}
+.q{font-size:clamp(19px,3vw,23px);font-weight:600;margin:10px 0}
+.passage{background:var(--card);border-left:4px solid var(--acc);padding:12px 16px;border-radius:6px;white-space:pre-wrap;font-size:15.5px}
+.exp{border-top:2px solid var(--line);margin-top:14px;padding-top:12px}
+.exp .r{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:30px}
+.pg{height:6px;background:var(--line);border-radius:3px;margin-top:8px}.pg div{height:100%;background:var(--acc);border-radius:3px}
+select{font:16px inherit;font-family:inherit;min-height:44px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--sub);margin-right:4px}
+.mode{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.mode button{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;min-height:44px}
+.mode button b{display:block;font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;font-size:24px;margin-bottom:4px}
+.mode button:hover{border-color:var(--acc)}
+.hide{display:none!important}
+.word{font-size:clamp(34px,7vw,52px)}
+textarea{width:100%;min-height:90px;font:13px monospace;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><h1>My TOEIC Lab</h1>
+  <div class="lv" id="lv">目標レベル
+   <button data-l="all">全部</button><button data-l="600">600点</button><button data-l="730">730点</button><button data-l="860">860点+</button>
+  </div></div>
+ <nav id="nav">
+  <a href="#home">分析</a><a href="#vocab">単語</a><a href="#grammar">文法 Part5</a><a href="#reading">読解 Part6・7</a><a href="#listening">リスニング Part3・4</a><a href="#notes">まとめ</a>
+ </nav>
+</div></header>
+<main class="wrap">
+ <section id="v-home"></section>
+ <section id="v-vocab" class="hide"></section>
+ <section id="v-grammar" class="hide"></section>
+ <section id="v-reading" class="hide"></section>
+ <section id="v-listening" class="hide"></section>
+ <section id="v-notes" class="hide"></section>
+ <section id="v-quiz" class="hide"></section>
+</main>
+<script>
+{
+/* ========== 問題データ ========== */
+// 単語: [英単語, 意味, レベル, 例文]
+const WORDS=[
+["deadline","締め切り",600,"The deadline for the report is Friday."],
+["invoice","請求書",600,"Please send the invoice by email."],
+["colleague","同僚",600,"I had lunch with a colleague."],
+["reservation","予約",600,"I'd like to make a reservation for two."],
+["refund","返金（する）",600,"You can get a full refund within 30 days."],
+["available","利用できる・手が空いている",600,"Is Mr. Kato available this afternoon?"],
+["department","部署",600,"She works in the sales department."],
+["purchase","購入（する）",600,"Keep the receipt as proof of purchase."],
+["attend","出席する",600,"All managers must attend the meeting."],
+["receipt","領収書",600,"Please attach the receipt to the form."],
+["branch","支店",600,"The bank opened a new branch downtown."],
+["supplies","備品・消耗品",600,"We are running out of office supplies."],
+["agenda","議題（一覧）",600,"The first item on the agenda is the budget."],
+["applicant","応募者",600,"We received over 50 applicants."],
+["review","見直す・確認する",600,"Please review the contract carefully."],
+["itinerary","旅程表",730,"Your travel itinerary is attached."],
+["reimburse","（経費を）払い戻す",730,"The company will reimburse your travel costs."],
+["inventory","在庫",730,"We check our inventory every Monday."],
+["revenue","収益・売上高",730,"Revenue rose by 10 percent this year."],
+["merger","合併",730,"The merger was announced yesterday."],
+["quarterly","四半期の",730,"The quarterly report will be released soon."],
+["renovation","改装",730,"The lobby is closed for renovation."],
+["comply","従う・遵守する",730,"All staff must comply with safety rules."],
+["tentative","仮の・暫定的な",730,"We have a tentative schedule for the event."],
+["subsidiary","子会社",730,"The firm has a subsidiary in Vietnam."],
+["warranty","保証（書）",730,"The laptop comes with a two-year warranty."],
+["implement","実施する",730,"We will implement the new policy in April."],
+["expedite","迅速に進める",730,"Could you expedite the shipping?"],
+["facilitate","促進する・円滑にする",730,"The software facilitates communication."],
+["feasible","実行可能な",730,"The plan is not financially feasible."],
+["vendor","販売業者・納入業者",730,"We are looking for a new vendor."],
+["contingency","不測の事態",860,"We need a contingency plan."],
+["discrepancy","食い違い・不一致",860,"There is a discrepancy in the figures."],
+["stipulate","（契約などで）規定する",860,"The contract stipulates a 30-day notice."],
+["amenity","（快適さのための）設備",860,"The hotel offers many amenities."],
+["adjacent","隣接した",860,"The parking lot is adjacent to the station."],
+["commensurate","（～に）見合った",860,"Salary will be commensurate with experience."],
+["consolidate","統合する",860,"We plan to consolidate the two offices."],
+["disburse","（資金を）支出する",860,"Funds will be disbursed next week."],
+["tenure","在職期間",860,"During her tenure, sales doubled."],
+["surpass","上回る",860,"Sales surpassed our expectations."],
+["meticulous","細心の・きわめて慎重な",860,"He is meticulous about details."],
+["prerequisite","前提条件",860,"Experience is a prerequisite for the job."],
+["lucrative","もうかる",860,"It was a lucrative contract."],
+["solicit","（意見・寄付などを）求める",860,"We are soliciting feedback from customers."]
+];
+// 文法 Part5: [id, レベル, 項目, 問題文, [正解, 誤1, 誤2, 誤3], 解説]  ※選択肢は表示時にシャッフル
+const P5=[
+["g1",600,"品詞","The new software is ____ easy to use.",["extremely","extreme","extremity","extremes"],"形容詞 easy を修飾できるのは副詞。-ly で終わる extremely が正解。"],
+["g2",600,"時制","Ms. Tanaka ____ the client tomorrow morning.",["will visit","visited","has visited","visiting"],"tomorrow（明日）があるので未来形。visiting だけでは述語動詞にならない。"],
+["g3",600,"前置詞","The meeting will start ____ 10 A.M.",["at","in","on","during"],"時刻の前は at。曜日・日付は on、月・年は in。"],
+["g4",600,"代名詞","Please submit ____ expense report by Friday.",["your","you","yours","yourself"],"名詞（expense report）の前に置けるのは所有格 your。"],
+["g5",600,"態","The package was ____ to the wrong address.",["delivered","delivering","deliver","delivers"],"荷物は「配達される」側なので受動態 was + 過去分詞。"],
+["g6",600,"接続詞","____ it was raining, the event was held outdoors.",["Although","Because","Despite","Unless"],"後ろが文（S+V）なので接続詞。「雨だったが屋外で開催」は逆接 Although。Despite は前置詞なので後ろに文は不可。"],
+["g7",600,"比較","This printer is ____ than the old one.",["faster","fastest","fast","more fast"],"than があるので比較級。fast の比較級は faster（more fast は誤り）。"],
+["g8",600,"品詞","We received many ____ from customers.",["complaints","complain","complained","complaining"],"many の後ろは可算名詞の複数形。complaints（苦情）が正解。"],
+["g9",600,"準動詞","Mr. Lee decided ____ the job offer.",["to accept","accepting","accept","accepted"],"decide は to 不定詞を目的語にとる（decide to do）。"],
+["g10",600,"前置詞","The store is closed ____ Sundays.",["on","in","at","for"],"曜日の前は on。毎週日曜は on Sundays。"],
+["g11",600,"語彙","Please ____ the attached file before the meeting.",["review","attend","arrive","depend"],"「添付ファイルを確認する」= review。arrive・depend は自動詞で目的語を直接とれない。"],
+["g12",730,"関係詞","The candidate ____ we interviewed yesterday has accepted the offer.",["whom","whose","which","what"],"先行詞は人（candidate）、後ろは interviewed の目的語が欠けている → 目的格 whom。"],
+["g13",730,"品詞","Applicants must have a ____ understanding of accounting.",["thorough","thoroughly","thoroughness","thorougher"],"冠詞 a と名詞 understanding の間 → 名詞を修飾する形容詞 thorough。"],
+["g14",730,"時制","By the time the manager arrived, the meeting ____.",["had already started","has already started","already starts","will already start"],"過去（arrived）より前に完了していた → 過去完了 had + 過去分詞。"],
+["g15",730,"接続詞","Please contact us ____ you have any questions.",["if","unless","although","whereas"],"「質問があれば連絡を」→ 条件の if。"],
+["g16",730,"前置詞","All employees must wear ID badges ____ the building.",["throughout","among","between","toward"],"「建物の至るところで」= throughout。among は3者以上の「間で」、between は2者の「間で」。"],
+["g17",730,"代名詞","The managers presented the proposal ____ because their assistant was absent.",["themselves","them","their","theirs"],"「自分たち自身で」と強調する再帰代名詞 themselves。文はすでに完成しているので強調用法。"],
+["g18",730,"主述一致","Each of the participants ____ a certificate.",["receives","receive","are receiving","have received"],"Each of ～ は単数扱い。三単現の receives。"],
+["g19",730,"準動詞","The documents ____ by the legal team must be signed.",["prepared","preparing","prepare","preparation"],"書類は「準備される」側 → 過去分詞 prepared が後ろから名詞を修飾。"],
+["g20",730,"語彙","The CEO ____ the importance of teamwork in her speech.",["emphasized","consisted","depended","resulted"],"「重要性を強調した」= emphasized。他の3つは自動詞（consist of / depend on / result in）。"],
+["g21",730,"接続詞","Sales increased last quarter. ____, profits declined due to higher costs.",["However","Therefore","Moreover","Otherwise"],"「売上増」と「利益減」は逆の内容 → 逆接の接続副詞 However。"],
+["g22",730,"品詞","The ____ of the new system took three months.",["implementation","implement","implemented","implementing"],"冠詞 The と前置詞 of の間 → 名詞。implementation（導入・実施）。"],
+["g23",860,"倒置・仮定法","Had we known about the delay, we ____ the shipment.",["would have rescheduled","would reschedule","had rescheduled","will reschedule"],"If we had known の倒置形。仮定法過去完了なので帰結節は would have + 過去分詞。"],
+["g24",860,"倒置・仮定法","Not only ____ the deadline, but it also came in under budget.",["did the project meet","the project met","met the project","the project did meet"],"否定語 Not only が文頭 → 後ろは疑問文の語順（did + S + 動詞の原形）。"],
+["g25",860,"品詞","The proposal was ____ rejected by the board.",["unanimously","unanimous","unanimity","unanimousness"],"be動詞と過去分詞の間 → 動詞を修飾する副詞 unanimously（満場一致で）。"],
+["g26",860,"関係詞","The firm, ____ headquarters are in Osaka, opened a new branch.",["whose","which","where","that"],"「その会社の本社」と所有を表す → whose。カンマの後に that は使えない。"],
+["g27",860,"接続詞","The contract will be renewed ____ both parties agree to the revised terms.",["provided that","so that","even though","in case of"],"「両者が同意すれば」→ 条件の provided that（= if）。in case of は前置詞句なので後ろに文は不可。"],
+["g28",860,"語彙","The merger is ____ to approval by regulators.",["subject","liable","prone","eligible"],"be subject to ～ で「～を条件とする・～次第である」。TOEIC頻出の定型表現。"],
+["g29",860,"前置詞","____ the absence of the director, Ms. Kim will chair the meeting.",["In","On","At","By"],"in the absence of ～ で「～が不在のため」。決まった形で覚える。"],
+["g30",860,"倒置・仮定法","The committee recommended that the plan ____ postponed.",["be","is","was","being"],"recommend / suggest / require that S + 動詞の原形（仮定法現在）。"],
+["g31",860,"比較","This year's sales were ____ higher than last year's.",["considerably","very","much more","more"],"比較級の強調は much / far / considerably など。very は比較級を強調できない。"],
+["g32",730,"態","Employees are ____ to submit their timesheets by Friday.",["required","requiring","requirement","require"],"be required to do で「～することが求められる」。主語は「求められる」側なので受動態。"]
+];
+// 読解 Part6・7: 文書 + 設問（各 [設問, [正解,誤,誤,誤], 解説]）
+const READ=[
+{id:"r1",part:6,level:600,title:"社内メール（Part 6）",text:`To: All Staff
+Subject: Office Renovation
+
+Dear Team,
+
+Starting on Monday, May 12, the third floor will be closed for renovation. During this period, employees on that floor will --(1)-- to temporary desks on the fifth floor. --(2)--.
+
+We expect the work to be completed --(3)-- the end of the month. We appreciate your --(4)-- and apologize for any inconvenience.
+
+Facilities Department`,qs:[
+["空所 (1) に入る語句は？",["be relocated","relocate","relocating","have relocated"],"従業員は「移動させられる」側。will の後は原形なので受動態 be relocated。","文法"],
+["空所 (2) に入る文は？",["Moving boxes will be provided by Friday, May 9.","The renovation was completed last year.","Please enjoy your summer vacation.","The fifth-floor cafeteria has closed permanently."],"直前は「5階の仮席へ移動」。引っ越し用の箱の案内が自然につながる。文挿入は前後の流れで判断。","文挿入"],
+["空所 (3) に入る語は？",["by","until","since","during"],"「月末までに完了」= 期限の by。until は「～までずっと」の継続。","文法"],
+["空所 (4) に入る語は？",["patience","patient","patiently","patients"],"所有格 your の後は名詞。「ご辛抱に感謝」= patience。patients は「患者たち」。","文法"]]},
+{id:"r2",part:7,level:600,title:"求人広告（Part 7）",text:`GreenLeaf Café — Now Hiring
+
+GreenLeaf Café is looking for part-time baristas for our new downtown location, opening on June 1. Applicants should be available on weekends and have at least six months of customer service experience. Previous barista experience is preferred but not required; full training will be provided.
+
+To apply, send your résumé to the address on our Web site by May 20.`,qs:[
+["What is being advertised?",["A job opening","A new menu","A cooking class","A store closing"],"Now Hiring / looking for part-time baristas → 求人。冒頭のタイトルが最大のヒント。","目的"],
+["What is NOT mentioned as a requirement?",["Previous barista experience","Weekend availability","Customer service experience","Submitting a résumé"],"バリスタ経験は preferred but not required（歓迎だが必須ではない）。NOT問題は選択肢を1つずつ本文と照合する。","NOT問題"],
+["When will the new location open?",["On June 1","On May 20","Next weekend","In six months"],"opening on June 1 と明記。May 20 は応募締め切りなので引っかけ。","詳細"]]},
+{id:"r3",part:7,level:730,title:"チャット（Part 7）",text:`Kenji Mori [9:02 A.M.]
+Hi Laura, the projector in Room B isn't working. Can we move the client presentation?
+
+Laura Diaz [9:04 A.M.]
+Room C is free until noon. I'll book it now.
+
+Kenji Mori [9:05 A.M.]
+Great. The clients arrive at 10.
+
+Laura Diaz [9:07 A.M.]
+Done. I'll also ask IT to check the projector in Room B.`,qs:[
+["What problem does Mr. Mori mention?",["Some equipment is not working.","A client has canceled.","A room is too small.","A presentation file is missing."],"the projector ... isn't working → 機器の故障。本文の言い換え（projector → equipment）に注意。","詳細"],
+["At 9:07 A.M., what does Ms. Diaz mean when she writes, \"Done\"?",["She has reserved Room C.","She has finished the presentation.","She has repaired the projector.","She has called the clients."],"直前に I'll book it now（今予約する）と言っている → 「予約完了」の意味。意図問題は直前の発言を見る。","意図問題"],
+["What time will the clients arrive?",["At 10:00 A.M.","At 9:00 A.M.","At noon","At 9:07 A.M."],"The clients arrive at 10. と明記。noon は Room C が空いている期限。","詳細"]]},
+{id:"r4",part:7,level:860,title:"お知らせ（Part 7）",text:`NOTICE TO TENANTS
+
+Beginning on March 3, the parking garage adjacent to Harbor Tower will undergo scheduled maintenance. Work will be carried out one level at a time and is expected to last approximately three weeks. Tenants who normally park on the level under maintenance may use the overflow lot on Pine Street at no charge. A free shuttle will run between the lot and the tower every fifteen minutes from 7:00 A.M. to 7:00 P.M.
+
+Questions may be directed to the building management office.`,qs:[
+["What is the purpose of the notice?",["To announce maintenance work","To introduce a new parking fee","To recruit shuttle drivers","To advertise office space"],"undergo scheduled maintenance → 保守工事の告知。","目的"],
+["What is suggested about the parking garage?",["It will remain partly open during the work.","It will be closed for three months.","It is located on Pine Street.","It will charge higher fees."],"one level at a time（1フロアずつ）→ 工事中も一部は使える、と推測できる。suggested は「言い換え＋推測」。","推測"],
+["The word \"directed\" in paragraph 2 is closest in meaning to",["sent","managed","pointed","ordered"],"Questions may be directed to ～ = 質問は～へ送ってください。同義語問題は文脈で意味を決める。","語彙"]]}
+];
+// リスニング Part3・4: script の行頭 M:/W:/N:（ナレーター）で話者を切り替え
+const LIS=[
+{id:"l1",part:3,level:600,title:"航空会社カウンターでの会話",script:`W: Hi, I'd like to change my flight to Singapore. It's currently on Thursday morning.
+M: Sure. We have a seat on Wednesday evening, but there's a change fee of fifty dollars.
+W: That's fine. I need to arrive a day earlier for a meeting.`,qs:[
+["Where most likely is the man?",["At an airline service desk","At a hotel front desk","At a restaurant","At a bank"],"change my flight / a seat / change fee → 航空会社の窓口。場所問題は冒頭のキーワードで決まる。"],
+["Why does the woman want to change her flight?",["To attend a meeting","To visit a friend","To get a cheaper ticket","To avoid bad weather"],"I need to arrive a day earlier for a meeting. → 会議のため。"],
+["How much is the change fee?",["$50","$15","$100","$500"],"fifty dollars = $50。fifteen（15）と fifty（50）の聞き分けに注意。"]]},
+{id:"l2",part:4,level:600,title:"店内アナウンス",script:`N: Attention, shoppers. Our store will be closing in fifteen minutes. Please bring your final purchases to the checkout counters at the front of the store. Don't forget that our weekend sale begins tomorrow, with twenty percent off all kitchen items. Thank you for shopping with us.`,qs:[
+["Where is the announcement being made?",["In a store","At an airport","In a library","At a train station"],"shoppers / checkout counters → 店。"],
+["What will happen tomorrow?",["A sale will begin.","The store will close early.","New staff will start.","A kitchen will be remodeled."],"our weekend sale begins tomorrow → セール開始。"],
+["What discount is mentioned?",["20 percent off kitchen items","15 percent off all items","Free delivery","50 percent off clothing"],"twenty percent off all kitchen items。数字と対象を両方チェック。"]]},
+{id:"l3",part:3,level:730,title:"予算報告書についての会話",script:`M: Lisa, have you finished the budget report for the board meeting?
+W: Almost. I'm still waiting for the sales figures from the Boston office.
+M: Actually, the meeting was moved up to tomorrow at nine.
+W: Oh, then I'd better call Boston right away.`,qs:[
+["What are the speakers mainly discussing?",["A budget report","A sales trip","A job interview","A new office"],"冒頭の the budget report がテーマ。主題は最初の発言にある。"],
+["What does the man say about the meeting?",["It has been rescheduled to an earlier time.","It has been canceled.","It will be held in Boston.","It will start at noon."],"moved up = 前倒しされた。move up（早める）は頻出。"],
+["What will the woman most likely do next?",["Contact the Boston office","Go to the board meeting","Write a sales proposal","Book a flight"],"I'd better call Boston right away. → ボストン支社に連絡。次の行動問題は最後の発言にヒント。"]]},
+{id:"l4",part:4,level:730,title:"留守番電話のメッセージ",script:`N: Hello, this is Mark from Brightway Dental calling for Ms. Chen. I'm calling to remind you of your appointment on Tuesday at two P.M. Please arrive ten minutes early to fill out a form. If you need to reschedule, please call us at least twenty-four hours in advance. Thank you.`,qs:[
+["What is the purpose of the call?",["To confirm an appointment","To cancel a service","To request a payment","To introduce a new doctor"],"remind you of your appointment → 予約の確認。目的は冒頭の I'm calling to ～ に出る。"],
+["What is the listener asked to do?",["Arrive early","Bring a payment","Call back today","Send an e-mail"],"Please arrive ten minutes early → 早めに来る。"],
+["How far in advance should the listener call to reschedule?",["At least 24 hours","At least 10 minutes","At least two days","At least one week"],"at least twenty-four hours in advance → 24時間前まで。"]]},
+{id:"l5",part:3,level:860,title:"新製品の発売時期についての会話",script:`W: Daniel, the test results for our new water bottle came in. The lid still leaks under high pressure.
+M: That's a problem. We promised retailers the product would be on shelves by September.
+W: I know. But if we ship it as it is, we'll risk a lot of returns.
+M: You're right. Let's ask the design team to fix it first, even if that pushes the launch back a month.`,qs:[
+["What problem does the woman mention?",["A product has a defect.","A shipment was lost.","A retailer canceled an order.","A test was postponed."],"The lid still leaks → 欠陥。leak（漏れる）を defect と言い換えている。"],
+["Why does the woman say, \"we'll risk a lot of returns\"?",["To recommend against shipping now","To request a larger budget","To praise the design team","To explain a sales increase"],"「このまま出荷すると返品が多くなる」→ 今の出荷に反対している。意図問題は発言の前後関係で判断。"],
+["What will most likely happen to the product launch?",["It will be delayed.","It will happen earlier.","It will be canceled.","It will stay in September."],"pushes the launch back a month = 1か月延期。push back（遅らせる）は頻出。"]]}
+];
+// 文法項目ごとの要点（まとめ・アドバイス共通）
+const TIPS={
+"品詞":"空欄の前後だけを見る。冠詞＋□＋名詞→形容詞、動詞・形容詞を修飾→副詞、冠詞＋□＋前置詞→名詞。",
+"時制":"時を表す語（tomorrow / by the time / since / ago）を先に探す。",
+"前置詞":"時刻 at / 曜日 on / 月・年 in。期限 by、継続 until。in the absence of などは丸暗記。",
+"接続詞":"後ろが文（S+V）なら接続詞、名詞なら前置詞（despite, because of）。However などの接続副詞は文頭＋カンマ。",
+"代名詞":"名詞の前→所有格。主語と目的語が同じ・強調→再帰代名詞（-self）。",
+"態":"主語が「する」側か「される」側か。される側なら be＋過去分詞。",
+"関係詞":"先行詞が人か物か、後ろに欠けている要素（主語・目的語）は何かを確認。所有なら whose。",
+"比較":"than→比較級。比較級の強調は much / far / considerably（very は不可）。",
+"準動詞":"decide / plan / want＋to do、enjoy / finish / consider＋doing。名詞が「される」側なら過去分詞で修飾。",
+"主述一致":"each / every / either は単数扱い。主語の中心の名詞を見抜く。",
+"語彙":"文脈とセット表現（be subject to, comply with）で判断。自動詞・他動詞の区別も使える。",
+"倒置・仮定法":"Had S p.p. = If S had p.p.。否定語が文頭なら疑問文の語順。recommend that S＋原形。"
+};
+const RTIPS={"文法":"Part 6 の文法問題は Part 5 と同じ解き方。ただし時制は文書全体の時間軸で判断する。","文挿入":"空所の前後の文と、つなぎ言葉（also, however, these）の指す内容を確認する。","目的":"タイトルと第1段落に目的が書かれることが多い。","NOT問題":"選択肢を1つずつ本文と照合し、消去法で解く。","詳細":"設問のキーワード（日付・数字・固有名詞）を本文で探してピンポイントで読む。","意図問題":"引用部分の直前の発言が答えのカギ。","推測":"本文の内容を言い換えた選択肢を選ぶ。書かれていないことは選ばない。","語彙":"辞書的な意味でなく、その文脈で置き換えられる語を選ぶ。"};
+
+/* ========== 保存データ ========== */
+const KEY="my-toeic-lab-v1";
+const def=()=>({log:[],words:{},wrong:{},level:"all",rate:0.9});
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const lvOk=l=>S.level==="all"||+S.level===l;
+const TARGET={vocab:5,p3:30,p4:30,p5:20,p6:30,p7:60}; // 1問あたりの目標秒数
+const PNAME={vocab:"単語",p3:"Part 3",p4:"Part 4",p5:"Part 5",p6:"Part 6",p7:"Part 7"};
+
+/* ========== 問題オブジェクト化 ========== */
+const allP5=()=>P5.map(([id,level,cat,q,ch,exp])=>({id,p:"p5",level,cat,q,ch,exp}));
+const readQs=doc=>doc.qs.map(([q,ch,exp,cat],i)=>({id:doc.id+"-"+i,p:"p"+doc.part,level:doc.level,cat,q,ch,exp,passage:doc.text,doc:doc.title}));
+const lisQs=s=>s.qs.map(([q,ch,exp],i)=>({id:s.id+"-"+i,p:"p"+s.part,level:s.level,cat:"Part "+s.part,q,ch,exp,script:s.script,doc:s.title}));
+function vocabQ(w,rev){
+  const [en,ja,level,ex]=w,others=shuffle(WORDS.filter(x=>x[0]!==en)).slice(0,3);
+  return rev?{id:"v:"+en,p:"vocab",level,cat:level+"レベル",q:"「"+ja+"」を英語で言うと？",ch:[en,...others.map(o=>o[0])],exp:ex,word:en}
+            :{id:"v:"+en,p:"vocab",level,cat:level+"レベル",q:en,sub:ex,ch:[ja,...others.map(o=>o[1])],exp:"例文：" +ex,word:en};
+}
+function findQ(id){
+  if(id.startsWith("v:")){const w=WORDS.find(x=>x[0]===id.slice(2));return w?vocabQ(w,false):null}
+  const g=allP5().find(x=>x.id===id);if(g)return g;
+  for(const d of READ)for(const q of readQs(d))if(q.id===id)return q;
+  for(const s of LIS)for(const q of lisQs(s))if(q.id===id)return q;
+  return null;
+}
+
+/* ========== 画面切り替え ========== */
+const VIEWS=["home","vocab","grammar","reading","listening","notes"];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"home";
+  stopAudio();
+  document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="v-"+v));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
+  ({home:rHome,vocab:rVocab,grammar:rGrammar,reading:rReading,listening:rListening,notes:rNotes})[v]();
+  window.scrollTo(0,0);
+}
+function showQuizView(){document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="v-quiz"));window.scrollTo(0,0)}
+function paintLv(){document.querySelectorAll("#lv button").forEach(b=>b.classList.toggle("on",b.dataset.l===String(S.level)))}
+
+/* ========== 分析 ========== */
+function agg(filter){const r={n:0,ok:0,t:0};for(const x of S.log)if(filter(x)){r.n++;r.ok+=x.ok?1:0;r.t+=x.t}r.acc=pct(r.ok,r.n);r.avg=r.n?Math.round(r.t/r.n):0;return r}
+function bar(label,a,target,note){
+  const slow=target&&a.avg>target;
+  return `<div class="b"><span>${esc(label)}</span><div><div class="track"><div class="fill${a.acc>=80?" ok":""}" style="width:${a.n?a.acc:0}%"></div></div>
+  <div class="meta">${a.n?a.n+"問・平均"+a.avg+"秒"+(target?(slow?"（目標"+target+"秒をオーバー）":"（目標"+target+"秒以内）"):""):"未解答"}${note||""}</div></div><span class="n">${a.n?a.acc+"%":"―"}</span></div>`;
+}
+function estimate(){
+  const f={600:.8,730:.9,860:1};
+  const sec=ps=>{const xs=S.log.filter(x=>ps.includes(x.p));if(xs.length<8)return null;
+    const acc=xs.filter(x=>x.ok).length/xs.length,lv=xs.reduce((s,x)=>s+(f[x.l]||.9),0)/xs.length;
+    return Math.round((5+490*Math.min(1,acc*lv))/5)*5};
+  return{L:sec(["p3","p4"]),R:sec(["p5","p6","p7"])};
+}
+function advice(){
+  const out=[],n=S.log.length;
+  if(n<10){out.push("<b>まずは各タブで10問ずつ解いてみましょう。</b>データが集まるほど分析とアドバイスが正確になります。");}
+  const cats=Object.keys(TIPS).map(c=>({c,...agg(x=>x.p==="p5"&&x.c===c)})).filter(x=>x.n>=2&&x.acc<70).sort((a,b)=>a.acc-b.acc);
+  cats.slice(0,2).forEach(x=>out.push(`<b>文法「${esc(x.c)}」が弱点（正答率${x.acc}%）。</b>${esc(TIPS[x.c])}`));
+  const p5=agg(x=>x.p==="p5");if(p5.n>=5&&p5.avg>20)out.push(`<b>Part 5 の解答が遅め（平均${p5.avg}秒）。</b>本番は1問20秒が目安。空欄の前後だけで解ける品詞問題は5秒で終わらせ、残りの時間を Part 7 へ回しましょう。`);
+  const rc=Object.keys(RTIPS).map(c=>({c,...agg(x=>(x.p==="p6"||x.p==="p7")&&x.c===c)})).filter(x=>x.n>=1&&x.acc<60).sort((a,b)=>a.acc-b.acc);
+  rc.slice(0,1).forEach(x=>out.push(`<b>読解の「${esc(x.c)}」でミスが多い。</b>${esc(RTIPS[x.c])}`));
+  const li=agg(x=>x.p==="p3"||x.p==="p4");
+  if(li.n>=3&&li.acc<70)out.push("<b>リスニング正答率が"+li.acc+"%。</b>音声が流れる前に設問を先読みし、「何を聞き取るか」を決めてから聞きましょう。間違えた問題はスクリプトを見ながらシャドーイング（音声を追いかけて発音する練習）が効果的です。");
+  const learned=WORDS.filter(w=>(S.words[w[0]]||{}).st>=3).length;
+  if(learned<WORDS.length*.5)out.push(`<b>単語の定着は ${learned}/${WORDS.length} 語。</b>単語はすべてのPartの土台です。1日10問の単語テストを習慣にしましょう。`);
+  const wn=Object.keys(S.wrong).length;if(wn)out.push(`<b>復習ノートに ${wn} 問たまっています。</b>「まとめ」タブの「間違えた問題だけ再挑戦」で、同じミスを2度しないようにしましょう。`);
+  const levels=[600,730,860].map(l=>({l,...agg(x=>x.l===l)}));
+  const up=levels.find(x=>x.n>=8&&x.acc>=85);const nx=up&&levels.find(x=>x.l>up.l&&x.n<8);
+  if(nx)out.push(`<b>${up.l}点レベルは正答率${up.acc}%で合格ライン。</b>上の「目標レベル」を ${nx.l}点 に上げて挑戦しましょう。`);
+  if(!out.length)out.push("<b>バランス良く得点できています。</b>860点レベルの問題で時間を測りながら解き、スピードを磨きましょう。");
+  return out;
+}
+function rHome(){
+  const all=agg(()=>true),e=estimate(),days=new Set(S.log.map(x=>x.d));
+  const learned=WORDS.filter(w=>(S.words[w[0]]||{}).st>=3).length;
+  const est=e.L!=null&&e.R!=null?e.L+e.R:null;
+  // 直近7日の解答数
+  const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week.push({k,n:S.log.filter(x=>x.d===k).length})}
+  const wmax=Math.max(5,...week.map(w=>w.n));
+  const cats=Object.keys(TIPS).map(c=>({c,...agg(x=>x.p==="p5"&&x.c===c)})).filter(x=>x.n).sort((a,b)=>a.acc-b.acc);
+  $("#v-home").innerHTML=`
+  <div class="hero"><div>
+    <div class="meta">推定スコア（参考値）</div>
+    <div class="big score">${est??"―"}</div>
+    <div class="meta">${est!=null?`リスニング ${e.L} ／ リーディング ${e.R}　※アプリ内の正答率と難易度から計算した目安です`:"リスニングとリーディングをそれぞれ8問以上解くと表示されます"}</div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="card"><small>解答数</small><div class="big">${all.n}</div></div>
+    <div class="card"><small>正答率</small><div class="big">${all.n?all.acc+"%":"―"}</div></div>
+    <div class="card"><small>学習日数</small><div class="big">${days.size}</div></div>
+    <div class="card"><small>覚えた単語</small><div class="big">${learned}<span style="font-size:20px">/${WORDS.length}</span></div></div>
+  </div></div>
+  <h2>今日のアドバイス</h2><ul class="advice">${advice().map(a=>"<li>"+a+"</li>").join("")}</ul>
+  <h2>大問（Part）別の分析</h2>
+  <div class="bars">${["p3","p4","p5","p6","p7","vocab"].map(p=>bar(PNAME[p],agg(x=>x.p===p),TARGET[p])).join("")}</div>
+  <h2>文法項目別（弱い順）</h2>
+  <div class="bars">${cats.length?cats.map(x=>bar(x.c,x)).join(""):'<p class="meta">文法 Part5 を解くと表示されます。</p>'}</div>
+  <h2>レベル別</h2>
+  <div class="bars">${[600,730,860].map(l=>bar(l+"点",agg(x=>x.l===l))).join("")}</div>
+  <h2>直近7日の学習量</h2>
+  <div class="bars">${week.map(w=>`<div class="b"><span>${w.k.slice(5).replace("-","/")}</span><div class="track"><div class="fill" style="width:${w.n/wmax*100}%"></div></div><span class="n">${w.n}問</span></div>`).join("")}</div>`;
+}
+
+/* ========== 単語 ========== */
+function rVocab(){
+  const ws=WORDS.filter(w=>lvOk(w[2]));
+  const st=w=>(S.words[w[0]]||{}).st||0;
+  const learned=ws.filter(w=>st(w)>=3).length;
+  $("#v-vocab").innerHTML=`<h2>単語学習</h2>
+  <p>4択で意味を答えます。<b>3回連続で正解</b>すると「覚えた」になり、出題されにくくなります。現在のレベル：${learned}/${ws.length}語 覚えた</p>
+  <div class="mode">
+   <button data-v="0"><b>英 → 日（10問）</b>英単語を見て意味を選ぶ</button>
+   <button data-v="1"><b>日 → 英（10問）</b>意味を見て英単語を選ぶ</button>
+   <button data-v="2"><b>苦手単語だけ</b>一度でも間違えた単語</button>
+  </div>
+  <h3>単語リスト</h3>
+  <table class="stack"><thead><tr><th>単語</th><th>意味</th><th>レベル</th><th>状態</th></tr></thead><tbody>
+  ${ws.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td>${w[2]}</td><td>${st(w)>=3?"覚えた":(S.words[w[0]]?.ng?"要復習":"学習中")}</td></tr>`).join("")}
+  </tbody></table>`;
+  $("#v-vocab").querySelectorAll(".mode button").forEach(b=>b.onclick=()=>{
+    const m=+b.dataset.v;
+    let pool=m===2?ws.filter(w=>(S.words[w[0]]||{}).ng&&st(w)<3):ws.slice().sort((a,b)=>st(a)-st(b)+(Math.random()-.5)*2);
+    if(!pool.length){toast("vocab","対象の単語がありません。まずは英→日で解いてみましょう。");return}
+    pool=m===2?shuffle(pool):pool;
+    startQuiz("単語テスト",pool.slice(0,10).map(w=>vocabQ(w,m===1)),"vocab");
+  });
+}
+function toast(v,msg){const el=$("#v-"+v);const p=document.createElement("p");p.className="card";p.textContent=msg;el.prepend(p);setTimeout(()=>p.remove(),3000)}
+
+/* ========== 文法 ========== */
+function rGrammar(){
+  const qs=allP5().filter(x=>lvOk(x.level));
+  const cats=Object.keys(TIPS).filter(c=>qs.some(q=>q.cat===c));
+  $("#v-grammar").innerHTML=`<h2>文法（Part 5 短文穴埋め）</h2>
+  <p>本番の目安は<b>1問20秒</b>。画面上部のタイマーを意識して解きましょう。</p>
+  <div class="row"><select id="gcat"><option value="">全項目から出題</option>${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+  <button class="btn acc" id="gstart">10問スタート</button></div>
+  <h3>出題範囲（${qs.length}問）</h3>
+  <table class="stack"><thead><tr><th>項目</th><th>問題数</th><th>あなたの正答率</th></tr></thead><tbody>
+  ${cats.map(c=>{const a=agg(x=>x.p==="p5"&&x.c===c);return`<tr><td>${esc(c)}</td><td>${qs.filter(q=>q.cat===c).length}</td><td>${a.n?a.acc+"%（"+a.n+"問）":"未解答"}</td></tr>`}).join("")}
+  </tbody></table>`;
+  $("#gstart").onclick=()=>{
+    const c=$("#gcat").value;
+    const pool=qs.filter(q=>!c||q.cat===c);
+    // 間違えた問題・未解答を優先
+    const seen=new Set(S.log.map(x=>x.id));
+    const pr=q=>(S.wrong[q.id]?0:seen.has(q.id)?2:1)+Math.random();
+    startQuiz("文法 Part 5"+(c?"："+c:""),pool.sort((a,b)=>pr(a)-pr(b)).slice(0,10),"grammar");
+  };
+}
+
+/* ========== 読解 ========== */
+function rReading(){
+  const docs=READ.filter(d=>lvOk(d.level));
+  $("#v-reading").innerHTML=`<h2>読解（Part 6・7）</h2>
+  <p>Part 6 は<b>1問30秒</b>、Part 7 は<b>1問1分</b>が目安。先に設問を読んでから本文を読むと速くなります。</p>
+  <div class="mode">${docs.length?docs.map(d=>{const a=agg(x=>x.id.startsWith(d.id+"-"));return`<button data-id="${d.id}"><b>${esc(d.title)}</b><span class="tag">${d.level}点</span><span class="tag">${d.qs.length}問</span>${a.n?"<span class='tag'>正答率"+a.acc+"%</span>":""}</button>`}).join(""):"<p>このレベルの文書はまだありません。目標レベルを変えてください。</p>"}</div>`;
+  $("#v-reading").querySelectorAll(".mode button").forEach(b=>b.onclick=()=>{const d=READ.find(x=>x.id===b.dataset.id);startQuiz(d.title,readQs(d),"reading")});
+}
+
+/* ========== リスニング ========== */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){}};
+if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function stopAudio(){try{speechSynthesis.cancel()}catch(e){}}
+function play(script){
+  if(!("speechSynthesis" in window)){alertBox("このブラウザは音声読み上げに対応していません。");return}
+  stopAudio();
+  const us=voices.filter(v=>/en[-_]US/i.test(v.lang)),pool=us.length?us:voices;
+  const fem=pool.find(v=>/female|samantha|zira|jenny|aria|karen|victoria/i.test(v.name))||pool[0];
+  const mal=pool.find(v=>/male|daniel|alex|david|guy|fred/i.test(v.name)&&!/female/i.test(v.name))||pool[1]||pool[0];
+  script.split("\n").forEach(line=>{
+    const m=line.match(/^([MWN]):\s*(.*)$/);if(!m)return;
+    const u=new SpeechSynthesisUtterance(m[2]);u.lang="en-US";u.rate=S.rate;
+    if(m[1]==="M"){if(mal)u.voice=mal;u.pitch=mal===fem?.75:1}
+    else if(m[1]==="W"){if(fem)u.voice=fem;u.pitch=mal===fem?1.3:1}
+    else if(fem)u.voice=fem;
+    speechSynthesis.speak(u);
+  });
+}
+function alertBox(msg){const v=document.querySelector("main>section:not(.hide)");const p=document.createElement("p");p.className="card";p.textContent=msg;v.prepend(p)}
+function rListening(){
+  const sets=LIS.filter(s=>lvOk(s.level));
+  $("#v-listening").innerHTML=`<h2>リスニング（Part 3・4）</h2>
+  <p>音声はブラウザの読み上げ機能で再生します。本番同様、<b>再生前に設問を先読み</b>するのがコツ。スクリプトは解答後に表示されます。</p>
+  <div class="row"><label for="rate">読み上げ速度</label><select id="rate">${[[0.75,"ゆっくり"],[0.9,"標準（本番に近い）"],[1.05,"速め"]].map(([v,t])=>`<option value="${v}"${S.rate==v?" selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="mode" style="margin-top:14px">${sets.length?sets.map(s=>{const a=agg(x=>x.id.startsWith(s.id+"-"));return`<button data-id="${s.id}"><b>${esc(s.title)}</b><span class="tag">Part ${s.part}</span><span class="tag">${s.level}点</span>${a.n?"<span class='tag'>正答率"+a.acc+"%</span>":""}</button>`}).join(""):"<p>このレベルの問題はまだありません。</p>"}</div>`;
+  $("#rate").onchange=e=>{S.rate=+e.target.value;save()};
+  $("#v-listening").querySelectorAll(".mode button").forEach(b=>b.onclick=()=>{const s=LIS.find(x=>x.id===b.dataset.id);startQuiz(s.title,lisQs(s),"listening")});
+}
+
+/* ========== クイズ共通エンジン ========== */
+let Q=null,tick=null;
+function startQuiz(title,list,back){if(!list.length)return;Q={title,list,i:0,res:[],back};showQuizView();showQ()}
+function showQ(){
+  const it=Q.list[Q.i],order=shuffle([0,1,2,3]);Q.order=order;Q.t0=Date.now();Q.done=false;
+  const firstOfScript=it.script&&(Q.i===0||Q.list[Q.i-1].script!==it.script);
+  $("#v-quiz").innerHTML=`
+  <div class="qhead"><span>${esc(Q.title)}　${Q.i+1} / ${Q.list.length}</span><span><span class="tag">${PNAME[it.p]}</span><span class="tag">${esc(it.cat)}</span><span class="tag">${it.level}点</span> <b id="timer">0秒</b>／目標${TARGET[it.p]}秒</span></div>
+  <div class="pg"><div style="width:${Q.i/Q.list.length*100}%"></div></div>
+  ${it.passage?`<p class="passage">${esc(it.passage)}</p>`:""}
+  ${it.script?`<div class="row" style="margin-top:16px"><button class="btn acc" id="playb">▶ 音声を再生</button><button class="btn ghost" id="stopb">停止</button><span class="meta">${firstOfScript?"設問を先読みしてから再生しましょう":"もう一度聞けます"}</span></div>`:""}
+  <p class="q ${it.p==="vocab"&&!it.q.startsWith("「")?"word":""}">${esc(it.q)}</p>
+  ${it.sub?`<p class="meta">${esc(it.sub).replace(new RegExp("\\b"+it.word+"\\b","i"),"_____")}</p>`:""}
+  <div class="choices">${order.map((o,k)=>`<button class="ch" data-o="${o}"><span class="k">${"ABCD"[k]}</span><span>${esc(it.ch[o])}</span></button>`).join("")}</div>
+  <div id="after"></div>
+  <div class="row"><button class="btn ghost" id="quit">中断して戻る</button></div>`;
+  if(it.script){$("#playb").onclick=()=>play(it.script);$("#stopb").onclick=stopAudio}
+  $("#quit").onclick=()=>{clearInterval(tick);stopAudio();finish(true)};
+  $("#v-quiz").querySelectorAll(".ch").forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+  clearInterval(tick);tick=setInterval(()=>{const el=$("#timer");if(!el||Q.done)return;const s=Math.round((Date.now()-Q.t0)/1000);el.textContent=s+"秒";el.style.color=s>TARGET[it.p]?"var(--ng)":""},500);
+}
+function answer(o){
+  if(Q.done)return;Q.done=true;clearInterval(tick);
+  const it=Q.list[Q.i],ok=o===0,t=Math.round((Date.now()-Q.t0)/1000);
+  S.log.push({id:it.id,p:it.p,c:it.cat,l:it.level,ok,t,d:today()});if(S.log.length>5000)S.log.shift();
+  if(ok){if(S.wrong[it.id]){S.wrong[it.id].fix=(S.wrong[it.id].fix||0)+1;if(S.wrong[it.id].fix>=2)delete S.wrong[it.id]}}
+  else S.wrong[it.id]={d:today(),fix:0};
+  if(it.word){const w=S.words[it.word]||(S.words[it.word]={st:0,ng:0});if(ok)w.st++;else{w.st=0;w.ng++}}
+  save();Q.res.push({it,ok,t});
+  $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===0)b.classList.add("ok");else if(v===o)b.classList.add("ng")});
+  const last=Q.i===Q.list.length-1;
+  $("#after").innerHTML=`<div class="exp"><div class="r" style="color:var(--${ok?"ok":"ng"})">${ok?"正解":"不正解"}　<span class="meta">${t}秒</span></div>
+   <p><b>正解：</b>${esc(it.ch[0])}</p><p><b>解説：</b>${esc(it.exp)}</p>
+   ${it.p==="p5"&&TIPS[it.cat]?`<p class="meta">「${esc(it.cat)}」の解き方：${esc(TIPS[it.cat])}</p>`:""}
+   ${it.script?`<details><summary>スクリプトを見る</summary><p class="passage">${esc(it.script)}</p></details>`:""}
+   <div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"結果を見る":"次の問題へ"}</button></div></div>`;
+  $("#next").onclick=()=>{if(last)finish();else{Q.i++;showQ()}};
+  $("#next").focus();
+}
+function finish(quit){
+  stopAudio();const r=Q.res,ok=r.filter(x=>x.ok).length;
+  if(!r.length){location.hash="#"+Q.back;route();return}
+  const avg=Math.round(r.reduce((s,x)=>s+x.t,0)/r.length);
+  $("#v-quiz").innerHTML=`<h2>${esc(Q.title)}${quit?"（中断）":""}の結果</h2>
+  <div class="grid"><div class="card"><small>正答数</small><div class="big">${ok}/${r.length}</div></div>
+  <div class="card"><small>正答率</small><div class="big">${pct(ok,r.length)}%</div></div>
+  <div class="card"><small>平均解答時間</small><div class="big">${avg}秒</div></div></div>
+  <h3>振り返り</h3>
+  <table class="stack"><thead><tr><th>結果</th><th>問題</th><th>正解</th><th>時間</th></tr></thead><tbody>
+  ${r.map(x=>`<tr><td style="color:var(--${x.ok?"ok":"ng"});font-weight:700">${x.ok?"○":"×"}</td><td>${esc(x.it.q)}</td><td>${esc(x.it.ch[0])}</td><td>${x.t}秒</td></tr>`).join("")}
+  </tbody></table>
+  <p class="meta">間違えた問題は「まとめ」タブの復習ノートに自動で保存されました（2回正解すると卒業）。</p>
+  <div class="row"><button class="btn acc" id="again">同じ種類をもう一度</button><button class="btn ghost" id="home">分析を見る</button></div>`;
+  $("#again").onclick=()=>{location.hash="#"+Q.back;route()};
+  $("#home").onclick=()=>{location.hash="#home";route()};
+}
+
+/* ========== まとめ ========== */
+function rNotes(){
+  const ids=Object.keys(S.wrong).sort((a,b)=>S.wrong[b].d.localeCompare(S.wrong[a].d));
+  const items=ids.map(findQ).filter(Boolean);
+  $("#v-notes").innerHTML=`<h2>まとめ</h2>
+  <h3>復習ノート（${items.length}問）</h3>
+  <p class="meta">間違えた問題が自動で入ります。再挑戦で2回正解すると消えます。</p>
+  ${items.length?`<div class="row"><button class="btn acc" id="retry">間違えた問題だけ再挑戦（最大10問）</button></div>
+  <table class="stack"><thead><tr><th>Part</th><th>問題</th><th>正解</th><th>ポイント</th></tr></thead><tbody>
+  ${items.map(q=>`<tr><td>${PNAME[q.p]}</td><td>${esc(q.q)}</td><td><b>${esc(q.ch[0])}</b></td><td>${esc(q.exp)}</td></tr>`).join("")}</tbody></table>`:"<p>まだありません。問題を解くとここにたまります。</p>"}
+  <h3>文法の要点まとめ</h3>
+  <table class="stack"><thead><tr><th>項目</th><th>解き方のポイント</th></tr></thead><tbody>
+  ${Object.entries(TIPS).map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
+  <h3>読解・設問タイプ別のコツ</h3>
+  <table class="stack"><thead><tr><th>設問タイプ</th><th>コツ</th></tr></thead><tbody>
+  ${Object.entries(RTIPS).map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
+  <h3>本番の時間配分（リーディング75分）</h3>
+  <div class="bars">${[["Part 5（30問）",10],["Part 6（16問）",8],["Part 7（54問）",55],["見直し",2]].map(([k,m])=>`<div class="b"><span>${k}</span><div class="track"><div class="fill" style="width:${m/75*100}%"></div></div><span class="n">${m}分</span></div>`).join("")}</div>
+  <h3>データ管理</h3>
+  <p class="meta">学習記録はこのブラウザだけに保存されます。別の端末へ移すときは、コピーして貼り付けてください。</p>
+  <div class="row"><button class="btn ghost" id="copy">記録をコピー</button><button class="btn ghost" id="imp">貼り付けた記録を読み込む</button><button class="btn ghost" id="reset">記録をすべて消す</button></div>
+  <textarea id="data" placeholder="ここに記録を貼り付け" style="margin-top:10px"></textarea>
+  <p id="msg" class="meta"></p>`;
+  const msg=t=>$("#msg").textContent=t;
+  if(items.length)$("#retry").onclick=()=>startQuiz("復習ノート再挑戦",shuffle(items).slice(0,10),"notes");
+  $("#copy").onclick=async()=>{const t=JSON.stringify(S);$("#data").value=t;try{await navigator.clipboard.writeText(t);msg("コピーしました。")}catch(e){msg("下の欄の文字を手動でコピーしてください。")}};
+  $("#imp").onclick=()=>{try{const d=JSON.parse($("#data").value);if(!Array.isArray(d.log))throw 0;S=Object.assign(def(),d);save();paintLv();msg("読み込みました。")}catch(e){msg("読み込めませんでした。形式を確認してください。")}};
+  let armed=false;$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="本当に消す（もう一度押す）";return}S=def();save();paintLv();rNotes()};
+}
+
+/* ========== 起動 ========== */
+document.querySelectorAll("#lv button").forEach(b=>b.onclick=()=>{S.level=b.dataset.l==="all"?"all":+b.dataset.l;save();paintLv();route()});
+window.addEventListener("hashchange",route);
+paintLv();route();
+}
+</script>
+</body>
+</html>
