@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My TOEIC Lab</title>
-<meta name="claude:search" content="個人用のTOEIC学習アプリ。最初に25問の実力診断テストで予測スコアを出し、レベルを自動設定する。問題文には和訳付き。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまる。白地に朱色のアクセントの学習ダッシュボード風。">
+<meta name="claude:search" content="個人用のTOEIC学習アプリ。最初に25問の実力診断テストで予測スコアとその幅を出し、レベルを自動設定する。試験日までのカウントダウンと予測スコアの推移も表示する。問題文には和訳付き。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまる。白地に朱色のアクセントの学習ダッシュボード風。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +54,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(
 .exp{border-top:2px solid var(--line);margin-top:14px;padding-top:12px}
 .exp .r{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:30px}
 .pg{height:6px;background:var(--line);border-radius:3px;margin-top:8px}.pg div{height:100%;background:var(--acc);border-radius:3px}
+input{font:16px inherit;font-family:inherit;min-height:44px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
 select{font:16px inherit;font-family:inherit;min-height:44px;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--sub);margin-right:4px}
@@ -321,7 +322,7 @@ const RTIPS={"文法":"Part 6 の文法問題は Part 5 と同じ解き方。た
 
 /* ========== 保存データ ========== */
 const KEY="my-toeic-lab-v1";
-const def=()=>({log:[],words:{},wrong:{},level:"all",rate:0.9});
+const def=()=>({log:[],words:{},wrong:{},level:"all",rate:0.9,exam:"2027-02-14",goal:"",cal:null,hist:{}});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=def()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -370,13 +371,24 @@ function bar(label,a,target,note){
   return `<div class="b"><span>${esc(label)}</span><div><div class="track"><div class="fill${a.acc>=80?" ok":""}" style="width:${a.n?a.acc:0}%"></div></div>
   <div class="meta">${a.n?a.n+"問・平均"+a.avg+"秒"+(target?(slow?"（目標"+target+"秒をオーバー）":"（目標"+target+"秒以内）"):""):"未解答"}${note||""}</div></div><span class="n">${a.n?a.acc+"%":"―"}</span></div>`;
 }
-function estimate(){
-  const f={600:.8,730:.9,860:1};
-  const sec=ps=>{const xs=S.log.filter(x=>ps.includes(x.p));if(xs.length<8)return null;
-    const acc=xs.filter(x=>x.ok).length/xs.length,lv=xs.reduce((s,x)=>s+(f[x.l]||.9),0)/xs.length;
-    return Math.round((5+490*Math.min(1,acc*lv))/5)*5};
-  return{L:sec(["p3","p4"]),R:sec(["p5","p6","p7"])};
+/* ---------- スコア推定（重み付け＋まぐれ補正＋誤差幅＋校正） ---------- */
+const LW={600:1,730:1.5,860:2}; // 難しい問題ほど重く数える
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function scoreOf(recs,raw){
+  const sec=ps=>{const xs=recs.filter(x=>ps.includes(x.p));if(xs.length<3)return null;
+    let a=0,b=0;for(const x of xs){const w=LW[x.l]||1;b+=w;if(x.ok)a+=w*(x.g?.25:1)} // 勘で正解は1/4だけ数える
+    const q=a/b,se=Math.sqrt(Math.max(q*(1-q),.04)/xs.length)*490; // 標準誤差
+    return{s:Math.round((5+490*q)/5)*5,se,n:xs.length}};
+  const L=sec(["p3","p4"]),Rd=sec(["p5","p6","p7"]);if(!L||!Rd)return null;
+  const c=raw||!S.cal?{L:0,R:0}:S.cal;
+  const Ls=clamp(L.s+c.L,5,495),Rs=clamp(Rd.s+c.R,5,495),T=Ls+Rs;
+  const m=Math.max(20,Math.round(1.28*Math.hypot(L.se,Rd.se)/10)*10); // 80%の確率で入る幅
+  return{L:Ls,R:Rs,T,m,lo:Math.max(10,T-m),hi:Math.min(990,T+m),n:L.n+Rd.n};
 }
+// 学習データ：各問題の「初回の解答」だけ使う（2回目以降は答えを覚えているため）
+function liveRecs(){const seen=new Set(),o=[];for(const x of S.log){if(x.p==="vocab"||seen.has(x.id))continue;seen.add(x.id);o.push(x)}return o}
+function estimate(){const r=scoreOf(liveRecs());return r||{L:null,R:null}}
+const daysLeft=()=>{if(!S.exam)return null;const[y,m,d]=S.exam.split("-").map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)};
 function advice(){
   const out=[],n=S.log.length;
   if(n<10){out.push("<b>まずは各タブで10問ずつ解いてみましょう。</b>データが集まるほど分析とアドバイスが正確になります。");}
@@ -399,7 +411,9 @@ function advice(){
 function rHome(){
   const all=agg(()=>true),e=estimate(),days=new Set(S.log.map(x=>x.d));
   const learned=WORDS.filter(w=>(S.words[w[0]]||{}).st>=3).length;
-  const est=e.L!=null&&e.R!=null?e.L+e.R:null;
+  const E=scoreOf(liveRecs()),est=E?E.T:null;
+  if(E){S.hist[today()]=E.T;save()}
+  const hk=Object.keys(S.hist).sort().slice(-10),dl=daysLeft(),goal=+S.goal||0;
   // 直近7日の解答数
   const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week.push({k,n:S.log.filter(x=>x.d===k).length})}
   const wmax=Math.max(5,...week.map(w=>w.n));
@@ -411,10 +425,9 @@ function rHome(){
     <p>本番と同じ順番（リスニング → リーディング）で<b>25問・約15分</b>。あなたの現在の予測スコアを出し、ちょうどいいレベルを自動で設定します。途中で答え合わせは出ません。</p>
     <div class="row"><button class="btn acc" id="diag">診断テストを始める</button><span class="meta">音声が出るので、イヤホン推奨です</span></div></div>`}
   <div class="hero"><div>
-    <div class="meta">${D?"診断テストの予測スコア（"+esc(D.d)+"）":"推定スコア（参考値）"}</div>
-    <div class="big score">${D?D.T:(est??"―")}</div>
-    <div class="meta">${D?`リスニング ${D.L} ／ リーディング ${D.R}　誤差は±50点程度です`:est!=null?`リスニング ${e.L} ／ リーディング ${e.R}　※アプリ内の正答率と難易度から計算した目安です`:"診断テストを受けると表示されます"}</div>
-    ${D&&est!=null?`<p class="meta">日々の学習データからの推定：<b>${est}</b>（L ${e.L} ／ R ${e.R}）</p>`:""}
+    <div class="meta">現在の予測スコア${S.cal?"（本番スコアで校正済み）":""}</div>
+    <div class="big score">${E?E.T:"―"}</div>
+    <div class="meta">${E?`<b>${E.lo}〜${E.hi}点</b>の範囲にある可能性が高い（80%）　リスニング ${E.L} ／ リーディング ${E.R}<br>根拠：${E.n}問の初回解答${D?"　診断テスト時："+D.T+"点（"+esc(D.d)+"）":""}`:"診断テストを受けると表示されます"}</div>
     ${D?`<button class="btn ghost" id="diag" style="margin-top:10px">診断テストを受け直す</button>`:""}
   </div>
   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -423,6 +436,16 @@ function rHome(){
     <div class="card"><small>学習日数</small><div class="big">${days.size}</div></div>
     <div class="card"><small>覚えた単語</small><div class="big">${learned}<span style="font-size:20px">/${WORDS.length}</span></div></div>
   </div></div>
+  <h2>${dl==null?"試験日を設定":dl>=0?`試験まであと ${dl} 日`:"試験は終わりました"}</h2>
+  <div class="row"><label for="exam">試験日</label><input type="date" id="exam" value="${esc(S.exam)}"><label for="goal">目標スコア</label><input type="number" id="goal" min="10" max="990" step="5" placeholder="例 700" value="${esc(S.goal)}" style="width:7em"></div>
+  ${dl!=null&&dl>=0?`<ul class="advice"><li><b>1日のおすすめ（約30分）：</b>単語10問 → 文法10問 → リスニング1セット → 読解1文書。</li>
+   ${goal&&E?(goal>E.T?`<li><b>目標まであと ${goal-E.T} 点。</b>1週間あたり約 ${Math.ceil((goal-E.T)/Math.max(1,dl/7)/5)*5} 点ずつ伸ばすペースです。</li>`:`<li><b>予測スコアは目標の ${goal} 点に届いています。</b>本番で力を出し切れるよう、時間を測って解く練習を続けましょう。</li>`):""}
+   ${dl<=14?"<li><b>最後の2週間。</b>新しいことより復習ノートの見直しと、診断テストで本番の順番・時間配分に慣れることを優先しましょう。</li>":""}</ul>`:""}
+  ${hk.length>1?`<h3>予測スコアの推移</h3><div class="bars">${hk.map(k=>`<div class="b"><span>${k.slice(5).replace("-","/")}</span><div class="track"><div class="fill" style="width:${S.hist[k]/990*100}%"></div></div><span class="n">${S.hist[k]}</span></div>`).join("")}</div>`:""}
+  <details style="margin-top:14px"><summary><b>本番のスコアを入力して予測を校正する</b>（受験後に使います）</summary>
+   <p class="meta">本番の点数とアプリの予測のズレを記録し、以後の予測をそのぶん補正します。</p>
+   <div class="row"><label for="rl">リスニング</label><input type="number" id="rl" min="5" max="495" step="5" style="width:6em"><label for="rr">リーディング</label><input type="number" id="rr" min="5" max="495" step="5" style="width:6em"><button class="btn ghost" id="calb">校正する</button>${S.cal?`<button class="btn ghost" id="calx">校正を解除</button>`:""}</div>
+   <p class="meta" id="calm">${S.cal?`校正中：リスニング ${S.cal.L>=0?"+":""}${S.cal.L}点、リーディング ${S.cal.R>=0?"+":""}${S.cal.R}点（${esc(S.cal.d)}）`:""}</p></details>
   <h2>今日のアドバイス</h2><ul class="advice">${advice().map(a=>"<li>"+a+"</li>").join("")}</ul>
   <h2>大問（Part）別の分析</h2>
   <div class="bars">${["p3","p4","p5","p6","p7","vocab"].map(p=>bar(PNAME[p],agg(x=>x.p===p),TARGET[p])).join("")}</div>
@@ -433,6 +456,13 @@ function rHome(){
   <h2>直近7日の学習量</h2>
   <div class="bars">${week.map(w=>`<div class="b"><span>${w.k.slice(5).replace("-","/")}</span><div class="track"><div class="fill" style="width:${w.n/wmax*100}%"></div></div><span class="n">${w.n}問</span></div>`).join("")}</div>`;
   $("#diag").onclick=startDiag;
+  $("#exam").onchange=e=>{S.exam=e.target.value;save();rHome()};
+  $("#goal").onchange=e=>{S.goal=e.target.value;save();rHome()};
+  $("#calb").onclick=()=>{const l=+$("#rl").value,r=+$("#rr").value,raw=scoreOf(liveRecs(),true);
+    if(!(l>=5&&l<=495&&r>=5&&r<=495)){$("#calm").textContent="5〜495の点数を入力してください。";return}
+    if(!raw){$("#calm").textContent="先に診断テストを受けてください。";return}
+    S.cal={L:l-raw.L,R:r-raw.R,d:today()};save();rHome()};
+  if(S.cal)$("#calx").onclick=()=>{S.cal=null;save();rHome()};
 }
 
 /* ========== 単語 ========== */
@@ -535,22 +565,24 @@ function showQ(){
   ${it.script?`<div class="row" style="margin-top:16px"><button class="btn acc" id="playb">▶ 音声を再生</button><button class="btn ghost" id="stopb">停止</button><span class="meta">${firstOfScript?"設問を先読みしてから再生しましょう":"もう一度聞けます"}</span></div>`:""}
   <p class="q ${it.p==="vocab"&&!it.q.startsWith("「")?"word":""}">${esc(it.q)}</p>
   ${it.sub?`<p class="meta">${esc(it.sub).replace(new RegExp("\\b"+it.word+"\\b","i"),"_____")}</p>`:""}
+  <button class="btn ghost" id="guess" aria-pressed="false" style="margin-top:6px">自信なし（勘で答える）</button>
   <div class="choices">${order.map((o,k)=>`<button class="ch" data-o="${o}"><span class="k">${"ABCD"[k]}</span><span>${esc(it.ch[o])}</span></button>`).join("")}</div>
   <div id="after"></div>
   <div class="row"><button class="btn ghost" id="quit">中断して戻る</button></div>`;
   if(it.script){$("#playb").onclick=()=>play(it.script);$("#stopb").onclick=stopAudio}
   $("#quit").onclick=()=>{clearInterval(tick);stopAudio();finish(true)};
+  Q.guess=false;$("#guess").onclick=e=>{if(Q.done)return;Q.guess=!Q.guess;e.target.setAttribute("aria-pressed",Q.guess);e.target.className="btn "+(Q.guess?"acc":"ghost")};
   $("#v-quiz").querySelectorAll(".ch").forEach(b=>b.onclick=()=>answer(+b.dataset.o));
   clearInterval(tick);tick=setInterval(()=>{const el=$("#timer");if(!el||Q.done)return;const s=Math.round((Date.now()-Q.t0)/1000);el.textContent=s+"秒";el.style.color=s>TARGET[it.p]?"var(--ng)":""},500);
 }
 function answer(o){
   if(Q.done)return;Q.done=true;clearInterval(tick);
   const it=Q.list[Q.i],ok=o===0,t=Math.round((Date.now()-Q.t0)/1000);
-  S.log.push({id:it.id,p:it.p,c:it.cat,l:it.level,ok,t,d:today()});if(S.log.length>5000)S.log.shift();
+  S.log.push({id:it.id,p:it.p,c:it.cat,l:it.level,ok,t,d:today(),g:Q.guess||undefined});$("#guess").disabled=true;if(S.log.length>5000)S.log.shift();
   if(ok){if(S.wrong[it.id]){S.wrong[it.id].fix=(S.wrong[it.id].fix||0)+1;if(S.wrong[it.id].fix>=2)delete S.wrong[it.id]}}
   else S.wrong[it.id]={d:today(),fix:0};
   if(it.word){const w=S.words[it.word]||(S.words[it.word]={st:0,ng:0});if(ok)w.st++;else{w.st=0;w.ng++}}
-  save();Q.res.push({it,ok,t});
+  save();Q.res.push({it,ok,t,g:Q.guess});
   $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===0)b.classList.add("ok");else if(v===o)b.classList.add("ng")});
   const last=Q.i===Q.list.length-1;
   if(Q.test){Q.res[Q.res.length-1].pick=it.ch[o];
@@ -558,7 +590,7 @@ function answer(o){
     $("#after").innerHTML=`<div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"採点する":"次の問題へ"}</button><span class="meta">診断中は正誤を表示しません</span></div>`;
     $("#next").onclick=()=>{if(last)finish();else{Q.i++;showQ()}};$("#next").focus();return}
   $("#after").innerHTML=`<div class="exp"><div class="r" style="color:var(--${ok?"ok":"ng"})">${ok?"正解":"不正解"}　<span class="meta">${t}秒</span></div>
-   <p><b>正解：</b>${esc(it.ch[0])}</p>${it.p==="p5"?`<p><b>完成文：</b>${esc(it.q.replace("____","【"+it.ch[0]+"】"))}</p>`:""}${it.ja?`<p><b>${it.p==="vocab"?"例文の和訳":"和訳"}：</b>${esc(it.ja)}</p>`:""}${it.qja?`<p><b>設問の和訳：</b>${esc(it.qja)}</p>`:""}<p><b>解説：</b>${esc(it.exp)}</p>
+   <p><b>正解：</b>${esc(it.ch[0])}</p>${ok&&Q.guess?`<p class="meta">勘で正解したため、予測スコアでは1/4問分として数えます。</p>`:""}${it.p==="p5"?`<p><b>完成文：</b>${esc(it.q.replace("____","【"+it.ch[0]+"】"))}</p>`:""}${it.ja?`<p><b>${it.p==="vocab"?"例文の和訳":"和訳"}：</b>${esc(it.ja)}</p>`:""}${it.qja?`<p><b>設問の和訳：</b>${esc(it.qja)}</p>`:""}<p><b>解説：</b>${esc(it.exp)}</p>
    ${it.p==="p5"&&TIPS[it.cat]?`<p class="meta">「${esc(it.cat)}」の解き方：${esc(TIPS[it.cat])}</p>`:""}
    ${it.script?`<details open><summary>スクリプトを見る</summary><p class="passage">${esc(it.script)}</p></details>`:""}${it.pja?`<details${it.script?" open":""}><summary>${it.script?"スクリプト":"本文"}の和訳を見る</summary><p class="passage">${esc(it.pja)}</p></details>`:""}
    <div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"結果を見る":"次の問題へ"}</button></div></div>`;
@@ -602,16 +634,14 @@ function finishDiag(quit){
     $("#re").onclick=startDiag;$("#hm").onclick=()=>{location.hash="#home";route()};return;
   }
   // 難しい問題ほど重みを大きくして正答率を計算 → 5〜495点に換算
-  const W={600:1,730:1.5,860:2};
-  const sec=ps=>{let a=0,b=0;for(const x of r)if(ps.includes(x.it.p)){b+=W[x.it.level];if(x.ok)a+=W[x.it.level]}return b?Math.round((5+490*a/b)/5)*5:5};
-  const Ls=sec(["p3","p4"]),Rs=sec(["p5","p6","p7"]),T=Ls+Rs;
+  const E=scoreOf(r.map(x=>({p:x.it.p,l:x.it.level,ok:x.ok,g:x.g}))),Ls=E.L,Rs=E.R,T=E.T,gn=r.filter(x=>x.g).length;
   const lv=T<550?600:T<780?730:860;
   S.diag={d:today(),L:Ls,R:Rs,T};S.level=lv;save();paintLv();
   const part=p=>{const xs=r.filter(x=>x.it.p===p);return{n:xs.length,ok:xs.filter(x=>x.ok).length,acc:pct(xs.filter(x=>x.ok).length,xs.length),avg:xs.length?Math.round(xs.reduce((s,x)=>s+x.t,0)/xs.length):0}};
   const ng=r.filter(x=>!x.ok&&x.it.p==="p5").map(x=>x.it.cat);
   $("#v-quiz").innerHTML=`<h2>診断結果</h2>
   <div class="hero"><div><div class="meta">あなたの現在の予測スコア</div><div class="big score">${T}</div>
-   <div class="meta">誤差は±50点程度です。問題数が少ないため、目安としてご覧ください。</div></div>
+   <div class="meta"><b>${E.lo}〜${E.hi}点</b>の範囲にある可能性が高い（80%）。問題数が増えるほど、この幅は狭くなります。${gn?"<br>「自信なし」で答えた "+gn+" 問は、正解でも1/4問分として計算しました。":""}</div></div>
    <div class="bars">${[["リスニング",Ls],["リーディング",Rs]].map(([k,v])=>`<div class="b"><span>${k}</span><div class="track"><div class="fill" style="width:${v/495*100}%"></div></div><span class="n">${v}</span></div>`).join("")}
    <p class="meta">各セクションの満点は495点、合計990点</p></div></div>
   <h3>大問別の結果</h3>
