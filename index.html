@@ -3,31 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1747b8">
 <title>My TOEIC Lab</title>
-<meta name="claude:search" content="個人用のTOEIC学習アプリ。最初に25問の実力診断テストで予測スコアとその幅を出し、レベルを自動設定する。試験日までのカウントダウンと予測スコアの推移も表示する。問題文には和訳付き。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまる。白地に朱色のアクセントの学習ダッシュボード風。">
+<meta name="claude:search" content="個人用のTOEIC学習アプリ。最初に25問の実力診断テストで予測スコアとその幅を出し、レベルを自動設定する。試験日までのカウントダウンと予測スコアの推移も表示する。問題文には和訳付き。単語、文法（Part 5）、読解（Part 6・7）、音声読み上げによるリスニング（Part 3・4）を4択で解き、正答率や解答時間をPart別・文法項目別に分析してアドバイスを表示する。間違えた問題は復習ノートに自動でまとまり、診断テストの記録も残る。白地に青のアクセントの学習ダッシュボード風。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--sub:light-dark(#5d5d5d,#b3aaa4);--line:light-dark(#e4e4e4,#2e2623);--card:light-dark(#f6f5f4,#1c1512);--acc:#ff4a1c;--ok:light-dark(#0b7a4b,#4fd39a);--ng:light-dark(#c8261b,#ff7a6b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--ink:light-dark(#0f1a2e,#e9eef8);--sub:light-dark(#55607a,#a3adc2);--line:light-dark(#dde4ef,#26324a);--card:light-dark(#f3f6fb,#131c2e);--acc:light-dark(#1a56db,#6b9bff);--on:light-dark(#fff,#08142e);--head:#1747b8;--ok:light-dark(#0b7a4b,#4fd39a);--ng:light-dark(#c8261b,#ff7a6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;font-weight:800;line-height:1.05;margin:0}
 h2{font-size:clamp(28px,5vw,40px);margin:28px 0 12px}h3{font-size:22px;margin:22px 0 10px}
-header{background:var(--acc);color:#fff}
+header{background:var(--head);color:#fff}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0 10px}
 .top h1{font-size:clamp(30px,6vw,44px)}
 .lv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
 .lv button{background:transparent;color:#fff;border:2px solid #fff;border-radius:99px;min-height:38px;padding:0 12px;font:600 14px inherit;font-family:inherit;cursor:pointer}
-.lv button.on{background:#fff;color:var(--acc)}
+.lv button.on{background:#fff;color:var(--head)}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px 12px;font-weight:600;border-bottom:4px solid transparent;opacity:.85}
 nav a.on{border-color:#fff;opacity:1}
 main{padding-bottom:60px}
 button{font-family:inherit}
 .btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;min-height:46px;padding:0 18px;font-size:16px;font-weight:600;cursor:pointer}
-.btn.acc{background:var(--acc);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.acc{background:var(--acc);color:var(--on)}
+.ch.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.ch.sel span.k{background:var(--acc);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:default}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
@@ -72,7 +75,7 @@ textarea{width:100%;min-height:90px;font:13px monospace;background:var(--card);c
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>My TOEIC Lab</h1>
+ <div class="top"><div><h1>My TOEIC Lab</h1><div id="cloud" style="font-size:13px;opacity:.9">この端末に保存中</div></div>
   <div class="lv" id="lv">目標レベル
    <button data-l="all">全部</button><button data-l="600">600点</button><button data-l="730">730点</button><button data-l="860">860点+</button>
   </div></div>
@@ -322,10 +325,12 @@ const RTIPS={"文法":"Part 6 の文法問題は Part 5 と同じ解き方。た
 
 /* ========== 保存データ ========== */
 const KEY="my-toeic-lab-v1";
-const def=()=>({log:[],words:{},wrong:{},level:"all",rate:1,exam:"2027-02-14",goal:"",cal:null,hist:{}});
+const def=()=>({log:[],words:{},wrong:{},level:"all",rate:1,exam:"2027-02-14",goal:"",cal:null,hist:{},diags:[]});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=def()}
 if(![0.85,1,1.15].includes(S.rate))S.rate=1;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// 旧版の診断結果（1件だけ）を履歴へ移す
+if(S.diag&&!S.diags.length)S.diags=[{...S.diag,ts:Date.parse(S.diag.d)||Date.now()}];
+const save=()=>{S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -413,7 +418,7 @@ function rHome(){
   const all=agg(()=>true),e=estimate(),days=new Set(S.log.map(x=>x.d));
   const learned=WORDS.filter(w=>(S.words[w[0]]||{}).st>=3).length;
   const E=scoreOf(liveRecs()),est=E?E.T:null;
-  if(E){S.hist[today()]=E.T;save()}
+  if(E&&S.hist[today()]!==E.T){S.hist[today()]=E.T;save()}
   const hk=Object.keys(S.hist).sort().slice(-10),dl=daysLeft(),goal=+S.goal||0;
   // 直近7日の解答数
   const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week.push({k,n:S.log.filter(x=>x.d===k).length})}
@@ -447,6 +452,9 @@ function rHome(){
    <p class="meta">本番の点数とアプリの予測のズレを記録し、以後の予測をそのぶん補正します。</p>
    <div class="row"><label for="rl">リスニング</label><input type="number" id="rl" min="5" max="495" step="5" style="width:6em"><label for="rr">リーディング</label><input type="number" id="rr" min="5" max="495" step="5" style="width:6em"><button class="btn ghost" id="calb">校正する</button>${S.cal?`<button class="btn ghost" id="calx">校正を解除</button>`:""}</div>
    <p class="meta" id="calm">${S.cal?`校正中：リスニング ${S.cal.L>=0?"+":""}${S.cal.L}点、リーディング ${S.cal.R>=0?"+":""}${S.cal.R}点（${esc(S.cal.d)}）`:""}</p></details>
+  ${S.diags.length?`<h3>診断テストの記録（${S.diags.length}回）</h3>
+  <table class="stack"><thead><tr><th>受験日</th><th>合計</th><th>リスニング</th><th>リーディング</th><th>幅（80%）</th></tr></thead><tbody>
+  ${S.diags.slice().reverse().map(x=>`<tr><td>${esc(x.d)}</td><td><b>${+x.T}</b></td><td>${+x.L}</td><td>${+x.R}</td><td>${x.lo?(+x.lo)+"〜"+(+x.hi):"―"}</td></tr>`).join("")}</tbody></table>`:""}
   <h2>今日のアドバイス</h2><ul class="advice">${advice().map(a=>"<li>"+a+"</li>").join("")}</ul>
   <h2>大問（Part）別の分析</h2>
   <div class="bars">${["p3","p4","p5","p6","p7","vocab"].map(p=>bar(PNAME[p],agg(x=>x.p===p),TARGET[p])).join("")}</div>
@@ -552,7 +560,7 @@ function alertBox(msg){const v=document.querySelector("main>section:not(.hide)")
 function rListening(){
   const sets=LIS.filter(s=>lvOk(s.level));
   $("#v-listening").innerHTML=`<h2>リスニング（Part 3・4）</h2>
-  <p>音声はアメリカ英語・イギリス英語の話者による自然な発音です（AI音声）。本番同様、<b>再生前に設問を先読み</b>するのがコツ。スクリプトは解答後に表示されます。</p>
+  <p>音声はアメリカ英語・イギリス英語の話者による自然な発音です（AI音声）。本番と同じく<b>音声は1回だけ</b>。再生前に設問を先読みするのがコツです。スクリプトはセットの最後の設問に答えると表示され、復習用にもう一度聞けます。</p>
   <div class="row"><label for="rate">読み上げ速度</label><select id="rate">${[[0.85,"ゆっくり"],[1,"標準（本番と同じ）"],[1.15,"速め"]].map(([v,t])=>`<option value="${v}"${S.rate==v?" selected":""}>${t}</option>`).join("")}</select></div>
   <div class="mode" style="margin-top:14px">${sets.length?sets.map(s=>{const a=agg(x=>x.id.startsWith(s.id+"-"));return`<button data-id="${s.id}"><b>${esc(s.title)}</b><span class="tag">Part ${s.part}</span><span class="tag">${s.level}点</span>${a.n?"<span class='tag'>正答率"+a.acc+"%</span>":""}</button>`}).join(""):"<p>このレベルの問題はまだありません。</p>"}</div>`;
   $("#rate").onchange=e=>{S.rate=+e.target.value;save()};
@@ -561,47 +569,51 @@ function rListening(){
 
 /* ========== クイズ共通エンジン ========== */
 let Q=null,tick=null;
-function startQuiz(title,list,back){if(!list.length)return;Q={title,list,i:0,res:[],back};showQuizView();showQ()}
+function startQuiz(title,list,back){if(!list.length)return;Q={title,list,i:0,res:[],back,played:new Set()};showQuizView();showQ()}
 function showQ(){
   const it=Q.list[Q.i],order=shuffle([0,1,2,3]);Q.order=order;Q.t0=Date.now();Q.done=false;
-  const firstOfScript=it.script&&(Q.i===0||Q.list[Q.i-1].script!==it.script);
+  const sid=it.script?it.id.split("-")[0]:null,played=sid&&Q.played.has(sid);
+  const setQs=sid?Q.list.filter(x=>x.script===it.script):[];
   $("#v-quiz").innerHTML=`
   <div class="qhead"><span>${esc(Q.title)}　${Q.i+1} / ${Q.list.length}</span><span><span class="tag">${PNAME[it.p]}</span><span class="tag">${esc(it.cat)}</span><span class="tag">${it.level}点</span> <b id="timer">0秒</b>／目標${TARGET[it.p]}秒</span></div>
   <div class="pg"><div style="width:${Q.i/Q.list.length*100}%"></div></div>
   ${it.passage?`<p class="passage">${esc(it.passage)}</p>`:""}
-  ${it.script?`<div class="row" style="margin-top:16px"><button class="btn acc" id="playb">▶ 音声を再生</button><button class="btn ghost" id="stopb">停止</button><span class="meta">${firstOfScript?"設問を先読みしてから再生しましょう":"もう一度聞けます"}</span></div>`:""}
+  ${it.script?`<div class="row" style="margin-top:16px"><button class="btn acc" id="playb"${played?" disabled":""}>${played?"再生済み":"▶ 音声を再生（1回のみ）"}</button><span class="meta">${played?"本番と同じく、音声は1回しか流れません":"先に下の設問を読んでから再生しましょう"}</span></div>
+  <div class="card" style="margin-top:12px"><small>このセットの設問（先読み用）</small>${setQs.map((x,k)=>`<div${x===it?' style="font-weight:700"':' class="meta"'}>Q${k+1}. ${esc(x.q)}</div>`).join("")}</div>`:""}
   <p class="q ${it.p==="vocab"&&!it.q.startsWith("「")?"word":""}">${esc(it.q)}</p>
   ${it.sub?`<p class="meta">${esc(it.sub).replace(new RegExp("\\b"+it.word+"\\b","i"),"_____")}</p>`:""}
   <button class="btn ghost" id="guess" aria-pressed="false" style="margin-top:6px">自信なし（勘で答える）</button>
   <div class="choices">${order.map((o,k)=>`<button class="ch" data-o="${o}"><span class="k">${"ABCD"[k]}</span><span>${esc(it.ch[o])}</span></button>`).join("")}</div>
   <div id="after"></div>
   <div class="row"><button class="btn ghost" id="quit">中断して戻る</button></div>`;
-  if(it.script){$("#playb").onclick=()=>playSet(it.id.split("-")[0],it.script);$("#stopb").onclick=stopAudio}
+  if(it.script&&!played)$("#playb").onclick=e=>{Q.played.add(sid);e.target.disabled=true;e.target.textContent="再生中…（1回のみ）";playSet(sid,it.script)};
   $("#quit").onclick=()=>{clearInterval(tick);stopAudio();finish(true)};
   Q.guess=false;$("#guess").onclick=e=>{if(Q.done)return;Q.guess=!Q.guess;e.target.setAttribute("aria-pressed",Q.guess);e.target.className="btn "+(Q.guess?"acc":"ghost")};
-  $("#v-quiz").querySelectorAll(".ch").forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+  Q.sel=null;
+  $("#v-quiz").querySelectorAll(".ch").forEach(b=>b.onclick=()=>{if(Q.done)return;Q.sel=+b.dataset.o;
+    $("#v-quiz").querySelectorAll(".ch").forEach(x=>x.classList.toggle("sel",x===b));
+    if(!$("#conf")){$("#after").innerHTML=`<div class="row" style="margin:12px 0"><button class="btn acc" id="conf">${Q.test?(Q.i===Q.list.length-1?"この答えで採点する":"この答えで次へ"):"この答えで解答する"}</button><span class="meta">確定するまで何度でも選び直せます</span></div>`;$("#conf").onclick=()=>answer(Q.sel)}});
   clearInterval(tick);tick=setInterval(()=>{const el=$("#timer");if(!el||Q.done)return;const s=Math.round((Date.now()-Q.t0)/1000);el.textContent=s+"秒";el.style.color=s>TARGET[it.p]?"var(--ng)":""},500);
 }
 function answer(o){
-  if(Q.done)return;Q.done=true;clearInterval(tick);
+  if(Q.done||o==null)return;Q.done=true;clearInterval(tick);
   const it=Q.list[Q.i],ok=o===0,t=Math.round((Date.now()-Q.t0)/1000);
-  S.log.push({id:it.id,p:it.p,c:it.cat,l:it.level,ok,t,d:today(),g:Q.guess||undefined});$("#guess").disabled=true;if(S.log.length>5000)S.log.shift();
+  S.log.push({id:it.id,p:it.p,c:it.cat,l:it.level,ok,t,d:today(),g:Q.guess||undefined,ts:Date.now()});dirtyDays.add(today());$("#guess").disabled=true;if(S.log.length>5000)S.log.shift();
   if(ok){if(S.wrong[it.id]){S.wrong[it.id].fix=(S.wrong[it.id].fix||0)+1;if(S.wrong[it.id].fix>=2)delete S.wrong[it.id]}}
   else S.wrong[it.id]={d:today(),fix:0};
   if(it.word){const w=S.words[it.word]||(S.words[it.word]={st:0,ng:0});if(ok)w.st++;else{w.st=0;w.ng++}}
   save();Q.res.push({it,ok,t,g:Q.guess});
-  $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===0)b.classList.add("ok");else if(v===o)b.classList.add("ng")});
-  const last=Q.i===Q.list.length-1;
-  if(Q.test){Q.res[Q.res.length-1].pick=it.ch[o];
-    $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.classList.remove("ok","ng");if(+b.dataset.o===o)b.style.borderColor="var(--acc)"});
-    $("#after").innerHTML=`<div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"採点する":"次の問題へ"}</button><span class="meta">診断中は正誤を表示しません</span></div>`;
-    $("#next").onclick=()=>{if(last)finish();else{Q.i++;showQ()}};$("#next").focus();return}
+  $("#v-quiz").querySelectorAll(".ch").forEach(b=>{b.disabled=true;b.classList.remove("sel");const v=+b.dataset.o;if(v===0)b.classList.add("ok");else if(v===o)b.classList.add("ng")});
+  const last=Q.i===Q.list.length-1,setEnd=!it.script||last||Q.list[Q.i+1].script!==it.script;
+  if(Q.test){Q.res[Q.res.length-1].pick=it.ch[o];if(last)finish();else{Q.i++;showQ()}return}
   $("#after").innerHTML=`<div class="exp"><div class="r" style="color:var(--${ok?"ok":"ng"})">${ok?"正解":"不正解"}　<span class="meta">${t}秒</span></div>
    <p><b>正解：</b>${esc(it.ch[0])}</p>${ok&&Q.guess?`<p class="meta">勘で正解したため、予測スコアでは1/4問分として数えます。</p>`:""}${it.p==="p5"?`<p><b>完成文：</b>${esc(it.q.replace("____","【"+it.ch[0]+"】"))}</p>`:""}${it.ja?`<p><b>${it.p==="vocab"?"例文の和訳":"和訳"}：</b>${esc(it.ja)}</p>`:""}${it.qja?`<p><b>設問の和訳：</b>${esc(it.qja)}</p>`:""}<p><b>解説：</b>${esc(it.exp)}</p>
    ${it.p==="p5"&&TIPS[it.cat]?`<p class="meta">「${esc(it.cat)}」の解き方：${esc(TIPS[it.cat])}</p>`:""}
-   ${it.script?`<details open><summary>スクリプトを見る</summary><p class="passage">${esc(it.script)}</p></details>`:""}${it.pja?`<details${it.script?" open":""}><summary>${it.script?"スクリプト":"本文"}の和訳を見る</summary><p class="passage">${esc(it.pja)}</p></details>`:""}
+   ${it.script&&!setEnd?`<p class="meta">スクリプトと和訳は、このセットの最後の設問に答えると表示されます。</p>`:""}
+   ${it.script&&setEnd?`<div class="row" style="margin:8px 0"><button class="btn ghost" id="replay">復習用にもう一度聞く</button></div><details open><summary>スクリプトを見る</summary><p class="passage">${esc(it.script)}</p></details>`:""}${it.pja&&(!it.script||setEnd)?`<details${it.script?" open":""}><summary>${it.script?"スクリプト":"本文"}の和訳を見る</summary><p class="passage">${esc(it.pja)}</p></details>`:""}
    <div class="row" style="margin:12px 0"><button class="btn acc" id="next">${last?"結果を見る":"次の問題へ"}</button></div></div>`;
   $("#next").onclick=()=>{if(last)finish();else{Q.i++;showQ()}};
+  if($("#replay"))$("#replay").onclick=()=>playSet(it.id.split("-")[0],it.script);
   $("#next").focus();
 }
 function finish(quit){
@@ -630,7 +642,7 @@ function startDiag(){
   const g=["g1","g6","g9","g12","g14","g18","g23","g26","g31"];
   const P=allP5().filter(q=>g.includes(q.id)).sort((a,b)=>g.indexOf(a.id)-g.indexOf(b.id));
   const R6=readQs(READ.find(x=>x.id==="r1")),R7=readQs(READ.find(x=>x.id==="r3"));
-  Q={title:"実力診断テスト",list:[...L,...P,...R6,...R7],i:0,res:[],back:"home",test:true};
+  Q={title:"実力診断テスト",list:[...L,...P,...R6,...R7],i:0,res:[],back:"home",test:true,played:new Set()};
   showQuizView();showQ();
 }
 function finishDiag(quit){
@@ -643,14 +655,15 @@ function finishDiag(quit){
   // 難しい問題ほど重みを大きくして正答率を計算 → 5〜495点に換算
   const E=scoreOf(r.map(x=>({p:x.it.p,l:x.it.level,ok:x.ok,g:x.g}))),Ls=E.L,Rs=E.R,T=E.T,gn=r.filter(x=>x.g).length;
   const lv=T<550?600:T<780?730:860;
-  S.diag={d:today(),L:Ls,R:Rs,T};S.level=lv;save();paintLv();
+  const rec={d:today(),L:Ls,R:Rs,T,lo:E.lo,hi:E.hi,ts:Date.now(),parts:Object.fromEntries(["p3","p4","p5","p6","p7"].map(p=>{const xs=r.filter(x=>x.it.p===p);return[p,pct(xs.filter(x=>x.ok).length,xs.length)]}))};
+  S.diag={d:rec.d,L:Ls,R:Rs,T};S.diags.push(rec);S.level=lv;save();paintLv();saveDiag(rec);
   const part=p=>{const xs=r.filter(x=>x.it.p===p);return{n:xs.length,ok:xs.filter(x=>x.ok).length,acc:pct(xs.filter(x=>x.ok).length,xs.length),avg:xs.length?Math.round(xs.reduce((s,x)=>s+x.t,0)/xs.length):0}};
   const ng=r.filter(x=>!x.ok&&x.it.p==="p5").map(x=>x.it.cat);
   $("#v-quiz").innerHTML=`<h2>診断結果</h2>
   <div class="hero"><div><div class="meta">あなたの現在の予測スコア</div><div class="big score">${T}</div>
    <div class="meta"><b>${E.lo}〜${E.hi}点</b>の範囲にある可能性が高い（80%）。問題数が増えるほど、この幅は狭くなります。${gn?"<br>「自信なし」で答えた "+gn+" 問は、正解でも1/4問分として計算しました。":""}</div></div>
    <div class="bars">${[["リスニング",Ls],["リーディング",Rs]].map(([k,v])=>`<div class="b"><span>${k}</span><div class="track"><div class="fill" style="width:${v/495*100}%"></div></div><span class="n">${v}</span></div>`).join("")}
-   <p class="meta">各セクションの満点は495点、合計990点</p></div></div>
+   <p class="meta">各セクションの満点は495点、合計990点</p><p class="meta" id="dsave">この結果は「診断テストの記録」に保存されました。</p></div></div>
   <h3>大問別の結果</h3>
   <div class="bars">${["p3","p4","p5","p6","p7"].map(p=>bar(PNAME[p],part(p),TARGET[p])).join("")}</div>
   <h3>診断からわかったこと</h3><ul class="advice">
@@ -685,21 +698,69 @@ function rNotes(){
   <h3>本番の時間配分（リーディング75分）</h3>
   <div class="bars">${[["Part 5（30問）",10],["Part 6（16問）",8],["Part 7（54問）",55],["見直し",2]].map(([k,m])=>`<div class="b"><span>${k}</span><div class="track"><div class="fill" style="width:${m/75*100}%"></div></div><span class="n">${m}分</span></div>`).join("")}</div>
   <h3>データ管理</h3>
-  <p class="meta">学習記録はこのブラウザだけに保存されます。別の端末へ移すときは、コピーして貼り付けてください。</p>
+  <p class="meta">学習記録はこの端末とクラウド（あなた専用・他の人からは見えません）に保存されます。予備として、記録をコピーして控えておくこともできます。</p>
   <div class="row"><button class="btn ghost" id="copy">記録をコピー</button><button class="btn ghost" id="imp">貼り付けた記録を読み込む</button><button class="btn ghost" id="reset">記録をすべて消す</button></div>
   <textarea id="data" placeholder="ここに記録を貼り付け" style="margin-top:10px"></textarea>
   <p id="msg" class="meta"></p>`;
   const msg=t=>$("#msg").textContent=t;
   if(items.length)$("#retry").onclick=()=>startQuiz("復習ノート再挑戦",shuffle(items).slice(0,10),"notes");
   $("#copy").onclick=async()=>{const t=JSON.stringify(S);$("#data").value=t;try{await navigator.clipboard.writeText(t);msg("コピーしました。")}catch(e){msg("下の欄の文字を手動でコピーしてください。")}};
-  $("#imp").onclick=()=>{try{const d=JSON.parse($("#data").value);if(!Array.isArray(d.log))throw 0;S=Object.assign(def(),d);save();paintLv();msg("読み込みました。")}catch(e){msg("読み込めませんでした。形式を確認してください。")}};
-  let armed=false;$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="本当に消す（もう一度押す）";return}S=def();save();paintLv();rNotes()};
+  $("#imp").onclick=()=>{try{const d=JSON.parse($("#data").value);if(!Array.isArray(d.log))throw 0;S=Object.assign(def(),d);S.log.forEach(x=>dirtyDays.add(x.d));save();S.diags.forEach(saveDiag);paintLv();msg("読み込みました。")}catch(e){msg("読み込めませんでした。形式を確認してください。")}};
+  let armed=false;$("#reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="本当に消す（もう一度押す）";return}S=def();save();paintLv();rNotes();wipeCloud()};
+}
+
+/* ========== クラウド保存（あなた専用の領域 data/users/<id>） ========== */
+let DB=null,BASE=null,CLOUD="off",dirtyS=false,flushT=null,flushing=false;const dirtyDays=new Set();
+const lkey=x=>x.ts?String(x.ts):x.id+"|"+x.d+"|"+x.t+"|"+x.ok;
+function paintCloud(){const el=$("#cloud");if(el)el.textContent={off:"この端末に保存中",loading:"クラウドと同期中…",ok:"クラウドに保存済み",err:"クラウドに接続できません（この端末には保存済み）"}[CLOUD]}
+function markDirty(){dirtyS=true;if(!BASE)return;clearTimeout(flushT);flushT=setTimeout(flush,1500)}
+async function flush(){
+  if(!BASE||flushing)return;flushing=true;
+  try{
+    if(dirtyS){dirtyS=false;const{log,diags,...rest}=S;await DB.doc(BASE+"/state").set(JSON.parse(JSON.stringify(rest)))}
+    for(const d of [...dirtyDays]){dirtyDays.delete(d);await DB.doc(BASE+"/log-"+d).set({items:JSON.parse(JSON.stringify(S.log.filter(x=>x.d===d)))})}
+    CLOUD="ok";
+  }catch(e){CLOUD="err"}
+  flushing=false;paintCloud();
+  if(BASE&&(dirtyS||dirtyDays.size)){clearTimeout(flushT);flushT=setTimeout(flush,3000)}
+}
+async function saveDiag(x){if(!BASE)return;try{await DB.doc(BASE+"/diag-"+x.ts).set(JSON.parse(JSON.stringify(x)));CLOUD="ok"}catch(e){CLOUD="err";const m=$("#dsave");if(m)m.textContent="クラウドへの保存に失敗しました（この端末には保存済み）。"}paintCloud()}
+async function wipeCloud(){if(!BASE)return;try{const sn=await DB.collection(BASE).get();for(const d of sn.docs)await DB.doc(BASE+"/"+d.id).delete();dirtyS=true;flush()}catch(e){}}
+async function cloudInit(){
+  if(!window.claude||typeof claude.use!=="function")return;
+  CLOUD="loading";paintCloud();
+  const timer=setTimeout(()=>{if(CLOUD==="loading"){CLOUD="err";paintCloud()}},10000);
+  try{
+    const db=await claude.use("db"),user=await claude.use("user"),uid=user&&await user.id();
+    if(!db||!uid){clearTimeout(timer);CLOUD="off";paintCloud();return}
+    const base="data/users/"+uid;let snap=null;
+    for(let i=0;i<4;i++){snap=await db.collection(base).get();if(!snap.metadata.fromCache)break;await new Promise(r=>setTimeout(r,2500))}
+    if(snap.metadata.fromCache)throw 0; // 確定した読み込みができるまで書き込まない
+    let rs=null;const rlog=[],rdiag=[];
+    for(const d of snap.docs){const v=d.data()||{};if(d.id==="state")rs=v;else if(d.id.startsWith("log-"))rlog.push(...(v.items||[]));else if(d.id.startsWith("diag-"))rdiag.push(v)}
+    // 合体：解答ログと診断履歴は両方を足し合わせ、設定は新しい方を使う
+    const lk=new Set(S.log.map(lkey)),rk=new Set(rlog.map(lkey));
+    S.log=S.log.concat(rlog.filter(x=>!lk.has(lkey(x)))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.ts||0)-(b.ts||0));
+    const dk=new Set(S.diags.map(x=>x.ts)),rdk=new Set(rdiag.map(x=>x.ts));
+    S.diags=S.diags.concat(rdiag.filter(x=>!dk.has(x.ts))).sort((a,b)=>a.ts-b.ts);
+    const localNewer=!rs||(S.u||0)>=(rs.u||0);
+    if(!localNewer){const hist={...(rs.hist||{}),...S.hist},log=S.log,diags=S.diags;S=Object.assign(def(),rs,{log,diags,hist})}
+    const ld=S.diags[S.diags.length-1];if(ld)S.diag={d:ld.d,L:ld.L,R:ld.R,T:ld.T};
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    DB=db;BASE=base;clearTimeout(timer);CLOUD="ok";
+    S.log.filter(x=>!rk.has(lkey(x))).forEach(x=>dirtyDays.add(x.d));
+    for(const x of S.diags)if(!rdk.has(x.ts))await saveDiag(x);
+    if(localNewer)dirtyS=true;
+    paintCloud();paintLv();
+    if($("#v-quiz").classList.contains("hide"))route();
+    if(dirtyS||dirtyDays.size)flush();
+  }catch(e){clearTimeout(timer);CLOUD="err";paintCloud()}
 }
 
 /* ========== 起動 ========== */
 document.querySelectorAll("#lv button").forEach(b=>b.onclick=()=>{S.level=b.dataset.l==="all"?"all":+b.dataset.l;save();paintLv();route()});
 window.addEventListener("hashchange",route);
-paintLv();route();
+paintLv();route();cloudInit();
 }
 </script>
 </body>
