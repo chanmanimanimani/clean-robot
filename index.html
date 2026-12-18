@@ -322,8 +322,9 @@ const RTIPS={"文法":"Part 6 の文法問題は Part 5 と同じ解き方。た
 
 /* ========== 保存データ ========== */
 const KEY="my-toeic-lab-v1";
-const def=()=>({log:[],words:{},wrong:{},level:"all",rate:0.9,exam:"2027-02-14",goal:"",cal:null,hist:{}});
+const def=()=>({log:[],words:{},wrong:{},level:"all",rate:1,exam:"2027-02-14",goal:"",cal:null,hist:{}});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=def()}
+if(![0.85,1,1.15].includes(S.rate))S.rate=1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
@@ -525,7 +526,13 @@ function rReading(){
 /* ========== リスニング ========== */
 let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){}};
 if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
-function stopAudio(){try{speechSynthesis.cancel()}catch(e){}}
+let AU=null;
+function stopAudio(){try{speechSynthesis.cancel()}catch(e){}if(AU){AU.pause();AU=null}}
+// 収録済みのネイティブ音声（audio/セットID.mp3）を優先して再生し、無ければブラウザの読み上げを使う
+function playSet(id,script){
+  stopAudio();AU=new Audio("audio/"+id+".mp3");AU.playbackRate=S.rate;
+  AU.play().catch(()=>{AU=null;play(script)});
+}
 function play(script){
   if(!("speechSynthesis" in window)){alertBox("このブラウザは音声読み上げに対応していません。");return}
   stopAudio();
@@ -545,8 +552,8 @@ function alertBox(msg){const v=document.querySelector("main>section:not(.hide)")
 function rListening(){
   const sets=LIS.filter(s=>lvOk(s.level));
   $("#v-listening").innerHTML=`<h2>リスニング（Part 3・4）</h2>
-  <p>音声はブラウザの読み上げ機能で再生します。本番同様、<b>再生前に設問を先読み</b>するのがコツ。スクリプトは解答後に表示されます。</p>
-  <div class="row"><label for="rate">読み上げ速度</label><select id="rate">${[[0.75,"ゆっくり"],[0.9,"標準（本番に近い）"],[1.05,"速め"]].map(([v,t])=>`<option value="${v}"${S.rate==v?" selected":""}>${t}</option>`).join("")}</select></div>
+  <p>音声はアメリカ英語・イギリス英語の話者による自然な発音です（AI音声）。本番同様、<b>再生前に設問を先読み</b>するのがコツ。スクリプトは解答後に表示されます。</p>
+  <div class="row"><label for="rate">読み上げ速度</label><select id="rate">${[[0.85,"ゆっくり"],[1,"標準（本番と同じ）"],[1.15,"速め"]].map(([v,t])=>`<option value="${v}"${S.rate==v?" selected":""}>${t}</option>`).join("")}</select></div>
   <div class="mode" style="margin-top:14px">${sets.length?sets.map(s=>{const a=agg(x=>x.id.startsWith(s.id+"-"));return`<button data-id="${s.id}"><b>${esc(s.title)}</b><span class="tag">Part ${s.part}</span><span class="tag">${s.level}点</span>${a.n?"<span class='tag'>正答率"+a.acc+"%</span>":""}</button>`}).join(""):"<p>このレベルの問題はまだありません。</p>"}</div>`;
   $("#rate").onchange=e=>{S.rate=+e.target.value;save()};
   $("#v-listening").querySelectorAll(".mode button").forEach(b=>b.onclick=()=>{const s=LIS.find(x=>x.id===b.dataset.id);startQuiz(s.title,lisQs(s),"listening")});
@@ -569,7 +576,7 @@ function showQ(){
   <div class="choices">${order.map((o,k)=>`<button class="ch" data-o="${o}"><span class="k">${"ABCD"[k]}</span><span>${esc(it.ch[o])}</span></button>`).join("")}</div>
   <div id="after"></div>
   <div class="row"><button class="btn ghost" id="quit">中断して戻る</button></div>`;
-  if(it.script){$("#playb").onclick=()=>play(it.script);$("#stopb").onclick=stopAudio}
+  if(it.script){$("#playb").onclick=()=>playSet(it.id.split("-")[0],it.script);$("#stopb").onclick=stopAudio}
   $("#quit").onclick=()=>{clearInterval(tick);stopAudio();finish(true)};
   Q.guess=false;$("#guess").onclick=e=>{if(Q.done)return;Q.guess=!Q.guess;e.target.setAttribute("aria-pressed",Q.guess);e.target.className="btn "+(Q.guess?"acc":"ghost")};
   $("#v-quiz").querySelectorAll(".ch").forEach(b=>b.onclick=()=>answer(+b.dataset.o));
